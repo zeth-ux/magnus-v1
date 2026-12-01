@@ -41,7 +41,7 @@ const FULL_CSP = [
   // next dev's React runtime uses eval; production never does, so it's allowed in dev only.
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
-  // Covers come through our own image optimiser, so no third-party image hosts: a report here means a browser fetched one directly.
+  // Covers and mood photos come through our own image optimiser, so no third-party image hosts: a report here means a browser fetched one directly.
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   // Book lookups run on the server (lib/books/lookup.ts), so the browser only talks to us and Supabase.

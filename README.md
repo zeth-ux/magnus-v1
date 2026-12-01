@@ -30,6 +30,7 @@ Ship a real, deployed product that:
 | App | **Next.js 16** (App Router, Cache Components) + **TypeScript** (strict) | One codebase for the landing page and the app; static where possible, streamed where personal |
 | Styling | **Tailwind CSS 4** with Bayu tokens in `web/src/app/globals.css` | Tokens mirror [docs/brand.md](docs/brand.md) |
 | Book lookup | Google Books, then Open Library (no keys needed); barcode scanning with **ZXing**; real covers from Open Library by ISBN through `next/image` | Adding a book by ISBN; covers on Browse, book pages and the shelf |
+| Photos | Three Unsplash photos through `next/image`, credited on the page and in `docs/photo-credits.md` | Landing closing, Browse empty states, 404 |
 | Motion | **GSAP** (ticker, CustomEase) via `useGSAP`, **CSS 3D** books, **Lenis** for wheel smoothing | The turning shelf and the book sheet; reduced-motion safe |
 | Auth + DB | **Supabase** (`@supabase/ssr`) | Magic link + Google sign-in; Postgres with Row Level Security next |
 | Fonts | Newsreader + Inter Tight, self-hosted via Fontsource | No third-party font calls |

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { PHOTOS } from "@/content/photos";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell, APP_VIEWPORT } from "@/components/app/app-shell";
@@ -10,6 +9,7 @@ import { dressCopy } from "@/lib/shelf/dress";
 import { inputClass } from "@/components/app/field";
 import { BrowseShelf } from "./browse-shelf";
 import { FirstSteps } from "@/components/app/first-steps";
+import { PHOTOS } from "@/content/photos";
 import { EmptyState } from "@/components/app/empty-state";
 
 export const metadata: Metadata = { title: "Browse the shelf" };

@@ -1,6 +1,6 @@
 /**
- * Mood photos: real photos of books, from Unsplash (free licence, commercial
- * use allowed, credit given anyway). Only books, shelves and tables, never
+ * Mood photos: real photos of books, from Unsplash only for now (free licence,
+ * commercial use allowed, credit given anyway; the credit line says "Unsplash"). Only books, shelves and tables, never
  * people. Every photo here is also listed in docs/photo-credits.md.
  *
  * They load through our own image optimiser like the covers, so readers'
@@ -13,7 +13,7 @@
 /** The fixed query for every photo: a 1600 px wide JPEG at quality 80. */
 export const PHOTO_QUERY = "?w=1600&q=80&fm=jpg";
 
-export type MoodPhoto = {
+export type Photo = {
   /** Unsplash's image id, the path on images.unsplash.com. */
   imageId: string;
   /** The photographer, as Unsplash credits them. */
@@ -46,10 +46,10 @@ export const PHOTOS = {
     page: "https://unsplash.com/photos/books-on-brown-wooden-shelf-UVXPoRuChqc",
     focus: "60% 50%",
   },
-} as const satisfies Record<string, MoodPhoto>;
+} as const satisfies Record<string, Photo>;
 
 /** The address the optimiser fetches for a photo. */
-export function photoSrc(photo: MoodPhoto): string {
+export function photoSrc(photo: Photo): string {
   return `https://images.unsplash.com/${photo.imageId}${PHOTO_QUERY}`;
 }
 

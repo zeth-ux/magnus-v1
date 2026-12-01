@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { photoSrc, type MoodPhoto } from "@/content/photos";
+import { photoSrc, type Photo } from "@/content/photos";
 
 /**
  * A real photo printed onto the page: an ink-ruled plate with the print
@@ -23,7 +23,7 @@ export function MoodPhoto({
   creditClassName = "text-muted",
   frameClassName = "border-ink shadow-[var(--shadow-print)]",
 }: {
-  photo: MoodPhoto;
+  photo: Photo;
   /** next/image sizes: how wide the plate is drawn, so the optimiser sends the right width. */
   sizes: string;
   /** A Tailwind aspect-ratio class for the plate. */
@@ -57,6 +57,7 @@ export function MoodPhoto({
         Photo:{" "}
         <a href={photo.page} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
           {photo.by}, Unsplash
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </figcaption>
     </figure>

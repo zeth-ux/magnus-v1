@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hasRemoteMatch } from "next/dist/shared/lib/match-remote-pattern";
 import { coverCandidates } from "./covers";
 import { COVER_REMOTE_PATTERNS } from "./cover-url";
+import nextConfig from "../../../next.config";
 
 describe("coverCandidates", () => {
   it("tries Open Library by ISBN first, then the stored cover (sharper, no page curl)", () => {
@@ -33,7 +34,9 @@ describe("coverCandidates", () => {
   });
 
   it("every address it can produce is allowed by next.config's images.remotePatterns (and others aren't)", () => {
-    const patterns = COVER_REMOTE_PATTERNS.map((p) => ({ ...p }));
+    // The real config (not just the list it's built from), so dropping it from next.config.ts fails here.
+    const patterns = nextConfig.images?.remotePatterns ?? [];
+    expect(patterns.length).toBeGreaterThanOrEqual(COVER_REMOTE_PATTERNS.length);
     const produced = [
       ...coverCandidates("9780571364879", "https://covers.openlibrary.org/b/id/12345-M.jpg"),
       ...coverCandidates("9780571364879", "http://books.google.com/books/content?id=abc&printsec=frontcover&img=1&zoom=1&edge=curl"),

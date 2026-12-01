@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hasRemoteMatch } from "next/dist/shared/lib/match-remote-pattern";
+import nextConfig from "../../next.config";
 import { PHOTOS, PHOTO_REMOTE_PATTERNS, photoSrc } from "./photos";
 
 /** Whether Next's image optimiser would fetch this address (the same check it runs). */
@@ -11,6 +12,13 @@ describe("mood photos", () => {
       expect(allowed(photoSrc(photo))).toBe(true);
       expect(photo.by.length).toBeGreaterThan(0);
       expect(photo.page).toMatch(/^https:\/\/unsplash\.com\/photos\//);
+    }
+  });
+
+  it("next.config.ts really allows every photo (else the optimiser answers 400 and the plates silently vanish)", () => {
+    const patterns = nextConfig.images?.remotePatterns ?? [];
+    for (const photo of Object.values(PHOTOS)) {
+      expect(hasRemoteMatch([], patterns, new URL(photoSrc(photo))), photo.imageId).toBe(true);
     }
   });
 

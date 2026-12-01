@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { watchForErrors } from "./watch";
 
@@ -30,7 +31,8 @@ test.describe("mood photos", () => {
     await credit.scrollIntoViewIfNeeded();
     await expect(credit).toBeVisible();
     await expect(credit).toHaveAttribute("href", "https://unsplash.com/photos/book-lot-NJgb9F2L0ik");
-    await expect(page.locator("figure.mood-photo img")).toHaveJSProperty("complete", true);
+    // Loaded for real (a broken image is "complete" too, with naturalWidth 0).
+    await expect.poll(() => page.locator("figure.mood-photo img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     expect(asked.some((u) => u.startsWith("https://images.unsplash.com/photo-1552767057-7574a2aa6dc7?w=1600"))).toBe(true);
     await watch.expectClean();
   });
@@ -54,4 +56,28 @@ test.describe("mood photos", () => {
     await expect(page.getByRole("link", { name: /Unsplash/ })).toHaveCount(0);
     await watch.expectClean();
   });
+
+  test("the 404 page shows the book-aisle photo", async ({ page }) => {
+    // No error watcher here: the page's own 404 status is logged as a console error.
+    await answerPhotos(page, true);
+    await page.goto("/no-such-page");
+    await expect(page.getByRole("heading", { name: "This page blew away." })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Dan Wayman, Unsplash" })).toBeVisible();
+  });
+
+  // The a11y suite answers every image with 404, so the plates are gone there; check them (credit contrast included) here.
+  for (const scheme of ["light", "dark"] as const) {
+    for (const path of ["/", "/browse?q=zzzz-no-such-book"]) {
+      test(`${path} with its photo passes WCAG A/AA checks in ${scheme} mode`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await answerPhotos(page, true);
+        await page.goto(path);
+        await expect(page.locator("figure.mood-photo")).toHaveCount(1);
+        await page.waitForLoadState("networkidle");
+        const results = await new AxeBuilder({ page }).include("figure.mood-photo").withTags(["wcag2a", "wcag2aa"]).analyze();
+        expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+        expect(results.passes.length).toBeGreaterThan(0);
+      });
+    }
+  }
 });
