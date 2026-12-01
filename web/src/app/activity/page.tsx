@@ -186,10 +186,12 @@ async function Requests() {
   );
 }
 
+/** A titled list. Named by its heading, so screen readers can jump between "Asked of you", "Your requests" and "Earlier". */
 function Section({ title, empty, children }: { title: string; empty: React.ReactNode; children: React.ReactNode[] }) {
+  const id = `section-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
   return (
-    <section className="flex flex-col gap-5">
-      <h2 className="section-title">{title}</h2>
+    <section aria-labelledby={id} className="flex flex-col gap-5">
+      <h2 id={id} className="section-title">{title}</h2>
       {children.length === 0 ? (
         typeof empty === "string" ? <p className="text-[17px] text-ink/80">{empty}</p> : empty
       ) : (

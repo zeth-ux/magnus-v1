@@ -9,7 +9,8 @@ import { expect, test, type Page } from "@playwright/test";
 const PAGES = [
   "/",
   "/browse",
-  "/browse/00000001-0000-4000-8000-000000000001",
+  // Pachinko: a lend nobody has asked for, so axe sees the request form (date, hint, button).
+  "/browse/00000002-0000-4000-8000-000000000002",
   "/shelf",
   "/add",
   "/activity",

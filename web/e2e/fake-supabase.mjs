@@ -10,6 +10,9 @@ import { BUSY_EMAIL, FAKE_PORT, GOOD_CODE, SCANNED_ISBN, SCANNED_TITLE } from ".
 
 const ME = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
+/** Two readers who ask for my book (Educated), so an owner can choose between them. */
+const HAFIZ = "33333333-3333-4333-8333-333333333333";
+const NADIA = "44444444-4444-4444-8444-444444444444";
 
 const b64url = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const JWT = [
@@ -79,12 +82,109 @@ const request = (i, mode, status, owner, requester) => ({
   owner_got_back: false,
   requester_returned: false,
   updated_at: "2026-11-04T10:00:00Z",
+  copy_id: rows[i].copy_id,
   copy: { id: rows[i].copy_id, status: "available", lend_max: "4_weeks", books: { title: rows[i].title } },
   owner: { display_name: owner === ME ? "Zarith" : rows[i].owner_name },
-  requester: { display_name: requester === ME ? "Zarith" : "Hafiz" },
+  requester: { display_name: requester === ME ? "Zarith" : requester === NADIA ? "Nadia" : "Hafiz" },
 });
 
+/**
+ * Requests are state: request_copy, respond_request and cancel_request change
+ * them, so the request flow can be clicked through (e2e/request-flow.spec.ts).
+ * POST /__reset puts them back (the flow test and global setup call it).
+ * To start: two readers (Hafiz, Nadia) asking for my book, a book I'm borrowing
+ * (Circe) and a give I've been promised (Normal People).
+ *
+ * The flow test only changes The Remains of the Day (copy 0) and the two
+ * requests for Educated, and runs after the other projects; other tests
+ * mustn't assert on those.
+ */
+const startingRequests = () => [
+  request(5, "give", "requested", ME, HAFIZ),
+  request(1, "lend", "on_loan", OTHER, ME),
+  request(3, "give", "accepted", OTHER, ME),
+  { ...request(5, "give", "requested", ME, NADIA), id: "a0000009-0000-4000-8000-000000000000", updated_at: "2026-11-02T10:00:00Z" },
+];
+let requests = startingRequests();
+let made = 0;
+
+/** A Bayu database error, as PostgREST returns it (hint "bayu": the app shows the message). */
+class BayuError extends Error {
+  constructor(message, code = "P0001") {
+    super(message);
+    this.body = { code, message, hint: "bayu", details: null };
+  }
+}
+
+/** Which rows a PostgREST query on requests asks for: the filters the app uses (eq, in, not.in). */
+function matches(row, params) {
+  for (const [key, value] of params) {
+    if (["select", "order", "limit", "or", "offset"].includes(key)) continue;
+    if (!(key in row)) {
+      console.error(`[fake supabase] unhandled requests filter ${key}=${value}`);
+      continue;
+    }
+    const field = row[key];
+    if (value.startsWith("eq.")) {
+      if (String(field) !== value.slice(3)) return false;
+    } else if (value.startsWith("in.(")) {
+      if (!value.slice(4, -1).split(",").includes(String(field))) return false;
+    } else if (value.startsWith("not.in.(")) {
+      if (value.slice(8, -1).split(",").includes(String(field))) return false;
+    } else {
+      // An operator this fake doesn't know: say so, or a page could quietly show the wrong rows.
+      console.error(`[fake supabase] unhandled requests filter ${key}=${value}`);
+    }
+  }
+  return true;
+}
+
+
 const RPC = {
+  // The real functions' checks (supabase/migrations/20261101000100_core.sql), in their words, in their
+  // order. Not here: copy status (every fake copy is available), the open-request and borrowing limits,
+  // and "later than the owner allows" (those are tested against Postgres in src/db/*.test.ts).
+  request_copy: ({ p_copy, p_return_by }) => {
+    const r = rows.find((x) => x.copy_id === p_copy);
+    if (!r) throw new BayuError("that book is no longer listed", "P0002");
+    if (r.owner_id === ME) throw new BayuError("that is your own book");
+    if (requests.some((x) => x.copy_id === p_copy && x.requester_id === ME && ["requested", "accepted"].includes(x.status))) {
+      throw new BayuError("you already asked for this book", "23505");
+    }
+    // The Vegetarian stands in for "no credit left", so the error message can be tested.
+    if (r.title === "The Vegetarian") throw new BayuError("you need 1 available credit: list a book first");
+    // Today in UTC; the real one uses Seoul, so from 00:00 to 09:00 KST this is a day more lenient, never stricter.
+    if (r.mode === "lend" && (!p_return_by || p_return_by <= new Date().toISOString().slice(0, 10))) {
+      throw new BayuError("pick a return date after today");
+    }
+    made += 1;
+    const i = rows.indexOf(r);
+    const id = `c${String(made).padStart(7, "0")}-0000-4000-8000-000000000000`;
+    requests.unshift({ ...request(i, r.mode, "requested", r.owner_id, ME), id, return_by: r.mode === "lend" ? p_return_by : null, updated_at: new Date().toISOString() });
+    return id;
+  },
+  respond_request: ({ p_request, p_accept }) => {
+    const r = requests.find((x) => x.id === p_request);
+    if (!r || r.owner_id !== ME) throw new BayuError("request not found", "P0002");
+    if (r.status === "accepted" && p_accept) return r.status;
+    if (r.status === "declined" && !p_accept) return r.status;
+    if (r.status !== "requested") throw new BayuError("this request was already answered");
+    if (p_accept && requests.some((x) => x.copy_id === r.copy_id && ["accepted", "on_loan"].includes(x.status))) {
+      throw new BayuError("you already accepted another reader for this book");
+    }
+    r.status = p_accept ? "accepted" : "declined";
+    r.updated_at = new Date().toISOString();
+    return r.status;
+  },
+  cancel_request: ({ p_request }) => {
+    const r = requests.find((x) => x.id === p_request);
+    if (!r || ![r.requester_id, r.owner_id].includes(ME)) throw new BayuError("request not found", "P0002");
+    if (r.status === "cancelled") return r.status;
+    if (!["requested", "accepted"].includes(r.status)) throw new BayuError("this request can no longer be cancelled");
+    r.status = "cancelled";
+    r.updated_at = new Date().toISOString();
+    return r.status;
+  },
   search_shelf: () => rows,
   wished_and_available: () => rows,
   // The open shelf (signed out): what public_search_shelf / public_copy return, never owners or notes.
@@ -154,6 +254,13 @@ const server = http.createServer((req, res) => {
       body = {};
     }
 
+    // Test control: put the requests back as they started.
+    if (p === "/__reset" && req.method === "POST") {
+      requests = startingRequests();
+      made = 0;
+      return send(200, { ok: true });
+    }
+
     // Auth
     if (p === "/health") return send(200, { ok: true });
     if (p.startsWith("/auth/v1/user")) return send(200, user);
@@ -176,7 +283,12 @@ const server = http.createServer((req, res) => {
       const fn = RPC[name];
       // An RPC the fake doesn't know: say so in the test log, or a page could quietly show an empty state.
       if (!fn) console.error(`[fake supabase] unhandled rpc ${name}`);
-      return send(200, fn ? fn(body) : null);
+      try {
+        return send(200, fn ? fn(body) : null);
+      } catch (e) {
+        if (e instanceof BayuError) return send(400, e.body);
+        throw e;
+      }
     }
     if (p === "/rest/v1/books") {
       const isbn = (url.searchParams.get("isbn") ?? "").replace("eq.", "");
@@ -198,7 +310,9 @@ const server = http.createServer((req, res) => {
     if (p === "/rest/v1/meetups") return send(200, meetups());
     if (p === "/rest/v1/loan_extensions" || p === "/rest/v1/blocks" || p === "/rest/v1/wishlist") return send(200, single ? null : []);
     if (p === "/rest/v1/requests" && !single) {
-      return send(200, [request(5, "lend", "requested", ME, OTHER), request(1, "lend", "on_loan", OTHER, ME), request(3, "give", "accepted", OTHER, ME)]);
+      const found = requests.filter((r) => matches(r, url.searchParams));
+      const limit = Number(url.searchParams.get("limit") ?? "0");
+      return send(200, limit ? found.slice(0, limit) : found);
     }
     if (p === "/rest/v1/profiles") {
       const me = { id: ME, display_name: "Zarith", area: "Near Hanyang ERICA" };
