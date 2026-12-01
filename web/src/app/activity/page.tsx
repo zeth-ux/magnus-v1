@@ -240,7 +240,7 @@ function Item({
     <li className="flex flex-col gap-3 card p-5 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex flex-col gap-1">
         {turn ? (
-          <span className={`box lbl mb-1 self-start ${turn === "you" ? "border-cobalt bg-cobalt text-white" : "text-muted"}`}>
+          <span className={`box lbl mb-1 self-start ${turn === "you" ? "border-cobalt-fill bg-cobalt-fill text-white" : "text-muted"}`}>
             {turn === "you" ? "Your turn" : `Waiting for ${who}`}
           </span>
         ) : null}

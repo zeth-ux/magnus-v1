@@ -128,7 +128,8 @@ export function ShelfDialog({
       aria-modal="true"
       aria-labelledby="shelf-dialog-title"
       data-lenis-prevent=""
-      className="fixed inset-0 z-50 overflow-y-auto motion-safe:transition-colors motion-safe:duration-700"
+      // paper-light: the jacket colours are fixed, so the text and focus colours inside stay the day ones at night.
+      className="paper-light fixed inset-0 z-50 overflow-y-auto motion-safe:transition-colors motion-safe:duration-700"
       style={{ background: copy.flood, color: copy.floodText }}
     >
       <button

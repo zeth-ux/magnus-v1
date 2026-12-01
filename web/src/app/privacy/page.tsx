@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { PAPER_THEME_COLOR } from "@/lib/theme";
 import Link from "next/link";
 import { BayuMark } from "@/components/bayu-mark";
 
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
   description: "What Bayu keeps about you, who can see it, and how to have it removed.",
   alternates: { canonical: "/privacy" },
 };
-export const viewport: Viewport = { themeColor: "#edebe6", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: PAPER_THEME_COLOR, colorScheme: "light dark" };
 
 /**
  * The privacy notice for the pilot, written from what the database actually

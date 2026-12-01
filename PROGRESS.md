@@ -4,6 +4,24 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 
 ---
 
+## 2026-12-01: Light and dark mode
+
+**Done**
+- **Found first:** the live site can't reach Supabase. Since Nov 28 the project's address doesn't resolve (`ENOTFOUND`), Browse shows "Couldn't read the shelf", and the Supabase connector now only sees another project ("ppmk-community-hub--real-"). Most likely the free plan **paused** the project after a quiet week. Zarith asked to restore it in the dashboard and reconnect the connector; offered a free daily keep-alive ping (GitHub Actions) to stop it pausing again.
+- **Dark mode** (planned in `docs/handoff/02-DESIGN.md`): a sun/moon toggle in the app bar and landing header. Follows the phone's setting until you choose; the choice is remembered (localStorage); a tiny script in `<head>` sets `data-theme` before paint, so no flash. Browser-bar colours follow the chosen theme.
+- **How:** the colour roles (paper, sheet, ink, muted, cobalt, vermilion, kraft) flip via CSS variables under `:root[data-theme="dark"]`. New fixed tokens for what must not flip: `night` (app bar, tab bar, footers), `cobalt-fill` / `vermilion-fill` (blocks with white text), `offset` (the print shadow: cream at night). Ink-at-opacity borders now use `color-mix` with the ink variable; the shelf's lamp, plank and the paper grain have night versions. Rules in `docs/brand.md`.
+- **Checked:** screenshots of landing, browse, activity, me, add in both themes on desktop and phone; axe found one dark-mode contrast miss (cream text on the night cobalt, 4.47) → night cobalt darkened (now 5.1). New browser tests: theme (follows the phone before paint, toggle, remembered across pages, browser bar) and **axe WCAG A/AA on 8 pages × 2 themes**. (Final counts under Steve's review below.)
+- **Steve's review** (blocked once, all fixed): the old, unused `components/shelf/` dialog would have had cream-on-cream text at night, so a `.paper-light` class keeps fixed light surfaces on day colours. The browser-bar colour was lost on page changes (Next swaps `<head>`), so the before-paint script now sets it and `ThemeSync` in the root layout re-points it after every navigation, follows the phone when no choice is saved, and follows other tabs. The scanner's veil was a cream fog at night, now `night`. Icons are chosen by CSS (no flicker); `dark:` utilities follow the reader's choice. axe now also covers wishlist, feedback, report, 404, signed-out login and browse, the sign-in code step, the landing book sheet, the shelf's confirm step and the scanner. Final count: 67 browser tests, 211 unit tests.
+- Known limits: needs Safari 16.4+ / Chrome 111+ (Tailwind v4's floor); the installed PWA's splash screen stays light (manifests can't vary by theme yet).
+- `@axe-core/playwright` 4.11.3 added (dev only). `npm audit`: 0 in the app's own dependencies; 8 in dev tooling (typescript-eslint, minimatch, cross-spawn: Windows batch-file injection), all from before this change.
+
+**Next**
+- [ ] Zarith: restore the Supabase project; choose keep-alive ping or Pro.
+- [ ] Dev tooling advisories: update typescript-eslint / eslint chain in its own PR.
+- [ ] Real covers (Open Library) and licensed photos (Unsplash/Pexels).
+
+---
+
 ## 2026-11-21: Handoff docs for the next Claude
 
 **Done**

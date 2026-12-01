@@ -98,7 +98,7 @@ export function CopyControls({ copy }: { copy: Copy }) {
               disabled={pending}
               aria-describedby={`withdraw-warning-${copy.id}`}
               aria-label={`Yes, take it off: ${copy.title}`}
-              className="btn-primary !min-h-11 !bg-vermilion disabled:opacity-60"
+              className="btn-primary !min-h-11 !bg-vermilion-fill disabled:opacity-60"
             >
               Yes, take it off
             </button>

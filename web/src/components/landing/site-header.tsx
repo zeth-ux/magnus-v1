@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BayuMark } from "@/components/bayu-mark";
 
 /** The site bar over the shelf: a way to the explanations, the mark, and the way in. */
@@ -24,9 +25,12 @@ export function SiteHeader() {
           </span>
           <span className="lbl hidden !text-[9px] !tracking-[0.3em] sm:block">Books that breeze through</span>
         </Link>
-        <Link href="/login" className="box lbl justify-self-end bg-cobalt !border-cobalt text-white no-underline">
-          Join
-        </Link>
+        <div className="flex items-center gap-3 justify-self-end">
+          <ThemeToggle className="text-ink" />
+          <Link href="/login" className="box lbl bg-cobalt-fill !border-cobalt-fill text-white no-underline">
+            Join
+          </Link>
+        </div>
       </nav>
     </header>
   );

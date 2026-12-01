@@ -45,7 +45,7 @@ export default function MePage({ searchParams }: PageProps<"/me">) {
             </form>
             <form action="/auth/signout" method="post">
               <input type="hidden" name="scope" value="global" />
-              <button type="submit" className="btn-quiet !min-h-11 !border-vermilion !text-vermilion hover:!bg-vermilion hover:!text-white">
+              <button type="submit" className="btn-quiet !min-h-11 !border-vermilion !text-vermilion hover:!bg-vermilion-fill hover:!text-white">
                 Sign out everywhere
               </button>
             </form>
@@ -81,7 +81,7 @@ async function Profile({ searchParams }: Pick<PageProps<"/me">, "searchParams">)
         />
       </div>
       {profile ? (
-        <aside aria-label="Your credits" className="on-dark h-fit panel bg-cobalt p-7 text-cream lg:col-span-4 lg:col-start-9">
+        <aside aria-label="Your credits" className="on-dark h-fit panel bg-cobalt-fill p-7 text-cream lg:col-span-4 lg:col-start-9">
           <p className="font-display text-[22px] leading-[1.15]">Credits</p>
           {creditsError ? (
             <p className="mt-4 text-[15px]">Couldn&apos;t load your credits just now. Refresh to try again.</p>

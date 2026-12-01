@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { PAPER_THEME_COLOR } from "@/lib/theme";
 import { ShelfHero } from "@/components/landing/shelf-hero";
 import { getLandingShelf } from "@/lib/shelf/landing-shelf";
 import { SiteHeader } from "@/components/landing/site-header";
@@ -16,8 +17,8 @@ import { LinkErrorRedirect } from "@/components/auth/link-error-redirect";
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
 
 export const viewport: Viewport = {
-  themeColor: "#edebe6",
-  colorScheme: "light",
+  themeColor: PAPER_THEME_COLOR,
+  colorScheme: "light dark",
 };
 
 export default function LandingPage() {

@@ -35,7 +35,7 @@ export async function FirstSteps() {
               <span
                 aria-hidden="true"
                 className={`grid h-7 w-7 shrink-0 place-items-center border text-[13px] font-semibold ${
-                  step.done ? "border-cobalt bg-cobalt text-white" : now ? "border-cobalt text-cobalt" : "border-ink/40 text-muted"
+                  step.done ? "border-cobalt-fill bg-cobalt-fill text-white" : now ? "border-cobalt text-cobalt" : "border-ink/40 text-muted"
                 }`}
               >
                 {step.done ? "✓" : i + 1}

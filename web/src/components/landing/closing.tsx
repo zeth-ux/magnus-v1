@@ -8,7 +8,7 @@ import { BayuMark } from "@/components/bayu-mark";
  */
 export function Closing() {
   return (
-    <footer className="on-dark overflow-hidden bg-ink px-4 pt-16 text-cream sm:px-8 sm:pt-24">
+    <footer className="on-dark frame-bottom overflow-hidden bg-night px-4 pt-16 text-cream sm:px-8 sm:pt-24">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-14">
         <div className="flex flex-wrap items-end justify-between gap-8">
           <p className="max-w-[16ch] font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-[1] tracking-[-0.03em]">

@@ -29,6 +29,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.11.3",
     "@electric-sql/pglite": "^0.5.14",
     "@playwright/test": "1.63.0",
     "@tailwindcss/turbopack": "^4",

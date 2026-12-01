@@ -203,7 +203,7 @@ function AddBookFlow({ onAgain }: { onAgain: () => void }) {
               {(["give", "lend"] as const).map((m) => (
                 <label
                   key={m}
-                  className={`flex h-11 cursor-pointer items-center justify-center rounded-[2px] text-[15px] font-semibold capitalize has-focus-visible:outline-2 has-focus-visible:outline-cobalt ${mode === m ? "bg-cobalt text-white" : "text-ink"}`}
+                  className={`flex h-11 cursor-pointer items-center justify-center rounded-[2px] text-[15px] font-semibold capitalize has-focus-visible:outline-2 has-focus-visible:outline-cobalt ${mode === m ? "bg-cobalt-fill text-white" : "text-ink"}`}
                 >
                   <input
                     type="radio"

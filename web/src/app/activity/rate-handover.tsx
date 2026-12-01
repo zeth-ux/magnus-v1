@@ -29,7 +29,7 @@ export function RateHandover({ request, title, other, rated }: { request: string
               name="up"
               value={String(up)}
               aria-pressed={current === up}
-              className={`h-10 rounded-[2px] px-4 text-[15px] font-semibold ${pending ? "opacity-60" : ""} ${current === up ? "bg-cobalt text-white" : "border border-ink/60"}`}
+              className={`h-10 rounded-[2px] px-4 text-[15px] font-semibold ${pending ? "opacity-60" : ""} ${current === up ? "bg-cobalt-fill text-white" : "border border-ink/60"}`}
             >
               <span aria-hidden="true">{up ? "👍 " : "👎 "}</span>
               {up ? "Went well" : "Didn't go well"}

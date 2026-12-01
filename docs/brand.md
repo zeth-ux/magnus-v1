@@ -65,6 +65,28 @@ few inks (ink, cobalt, vermilion, mustard) on cream or kraft card.
 - **Loud moments are rare and mean something:** the credits card on Me is cobalt
   with mustard numbers; on ink, buttons are paper with a mustard offset (`.btn-light`).
 
+**Light and dark mode** (*added 2026-12-01*: Zarith asked for a toggle). Dark
+mode is the same printed paper at night, not a different brand:
+- A sun/moon button in the app bar and the landing header. The first visit
+  follows the phone's setting; the choice is remembered in the browser. The page
+  picks its theme before it paints, so it never flashes.
+- **Roles flip, fixed colours don't.** Paper `#15171f`, sheet `#1d2029`, ink
+  (text) `#ece6d6`, muted `#a39e92`, cobalt as text `#9aaeff`, vermilion as text
+  `#ff9478`, kraft `#2b2720`. Fixed in both: `night` (the app bar, tab bar and
+  footers, plus dark text on mustard), `cobalt-fill` / `vermilion-fill` (solid
+  blocks with white text: buttons, the cobalt band, the badge), cream, mustard,
+  and every book cover's print inks.
+- At night the print offset under cards and buttons is cream (light ink printed
+  on dark paper), the grain lightens instead of darkening, the shelf's lamp and
+  plank go dark wood, and a faint cream rule marks where the dark frame meets the
+  dark page.
+- Checked: ink on paper 14.4, muted 6.7, cobalt text 8.4, vermilion text 8.3,
+  white on cobalt-fill 7.2, cream (90%) on cobalt-fill 5.1. axe runs WCAG A/AA on
+  every main page in both themes in CI.
+- New dark surfaces still opt into `.on-dark` (mustard focus ring). Use
+  `bg-night`, not `bg-ink`, for anything that must stay dark; `bg-cobalt-fill`,
+  not `bg-cobalt`, under white text.
+
 **Colour tokens** (`web/src/app/globals.css`)
 | Token | Use | Hex |
 |---|---|---|

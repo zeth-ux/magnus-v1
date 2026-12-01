@@ -7,7 +7,7 @@ import { HOW_STAGES } from "@/content/landing";
  */
 export function HowItWorks() {
   return (
-    <section id="how" aria-labelledby="how-title" className="scroll-mt-4 bg-cobalt px-4 pt-14 pb-20 text-cream sm:px-8 sm:pt-20 sm:pb-28">
+    <section id="how" aria-labelledby="how-title" className="scroll-mt-4 bg-cobalt-fill px-4 pt-14 pb-20 text-cream sm:px-8 sm:pt-20 sm:pb-28">
       <div className="mx-auto max-w-[1280px]">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2 id="how-title" className="font-display text-[clamp(2.6rem,6vw,5.2rem)] leading-[0.95] font-normal tracking-[-0.03em]">

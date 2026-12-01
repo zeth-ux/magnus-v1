@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: utilities follow the reader's choice (data-theme), not only the phone's setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
   Bayu design tokens: "printed paper". Source of truth: docs/brand.md.
   A warm paper sheet, ink type, and one cobalt accent, like a library
@@ -22,11 +25,25 @@
   /* Text on the ink ground (footer, app bar): cream for words, a softer cream for small print. */
   --color-cream-muted: #a8a49a; /* 7.4:1 on ink */
 
+  /*
+    Colours that DON'T flip in dark mode (see "Dark mode" below):
+    night = the always-dark frame (app bar, tab bar, footers) and dark text on
+    always-light blocks (the mustard tab); cobalt-fill and vermilion-fill = solid
+    blocks with white text on them (buttons, bands, the badge). In light mode
+    they equal ink, cobalt and vermilion.
+  */
+  --color-night: #141414;
+  --color-cobalt-fill: #1f3fb0;
+  --color-cobalt-fill-deep: #18328c;
+  --color-vermilion-fill: #b7351b;
+  /* The printed offset under cards and buttons. */
+  --color-offset: #141414;
+
   /* Depth, printed: a hard ink offset (like a block printed slightly out of
      register) for things you press or that sit on the page; soft shadows only
      for physical objects (books). */
-  --shadow-print: 4px 4px 0 var(--color-ink);
-  --shadow-print-lg: 7px 7px 0 var(--color-ink);
+  --shadow-print: 4px 4px 0 var(--color-offset);
+  --shadow-print-lg: 7px 7px 0 var(--color-offset);
   --font-display: "Newsreader Variable", Georgia, serif;
   --font-text: "Inter Tight Variable", system-ui, sans-serif;
 
@@ -35,6 +52,46 @@
   /* From the shelf reference: text slides and turns, and the sheet unfolding. */
   --ease-paper: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-sheet: cubic-bezier(0.76, 0, 0.18, 1);
+}
+
+/*
+  Dark mode (2026-12): the same printed paper at night. The roles flip
+  (paper, sheet, ink, muted, cobalt and vermilion as text, kraft); the fixed
+  colours above don't. Chosen by data-theme on <html> (set before paint by
+  THEME_SCRIPT in lib/theme.ts from the reader's choice, or the phone's
+  setting; the browser-bar colours in lib/theme.ts mirror paper and night here).
+  Browsers: Safari 16.4+ / Chrome 111+ (Tailwind v4's own floor; color-mix too). Every text pair checked: ink on paper 14.4, muted on paper 6.7,
+  cobalt text 8.4, vermilion text 8.3, white on cobalt-fill 7.2, cream at 90% on it 5.1.
+*/
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #15171f;
+  --color-sheet: #1d2029;
+  --color-ink: #ece6d6;
+  --color-muted: #a39e92;
+  --color-cobalt: #9aaeff;
+  --color-cobalt-deep: #b4c3ff;
+  --color-vermilion: #ff9478;
+  --color-kraft: #2b2720;
+  --color-night: #0c0d12;
+  --color-cobalt-fill: #2f4bc4;
+  --color-cobalt-fill-deep: #2840a8;
+  --color-offset: rgb(236 230 214 / 0.78);
+  /* The shelf's lamp and plank, at night. */
+  --lamp-hi: #262a36;
+  --lamp-top: #11131a;
+  --lamp-bottom: #0f1117;
+  --plank-top: #4a4031;
+  --plank-mid: #3a3226;
+  --plank-bottom: #2a241b;
+  --plank-edge: #0a0806;
+  --plank-line: rgb(236 230 214 / 0.12);
+  /* Grain lightens instead of darkening on a dark page. */
+  --grain-blend: screen;
+  --grain-opacity: 0.16;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 html {
@@ -64,8 +121,8 @@ body::after {
   inset: 0;
   z-index: 40;
   pointer-events: none;
-  opacity: 0.55;
-  mix-blend-mode: multiply;
+  opacity: var(--grain-opacity, 0.55);
+  mix-blend-mode: var(--grain-blend, multiply);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .38 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @media (forced-colors: active) {
@@ -75,7 +132,7 @@ body::after {
 }
 
 ::selection {
-  background: var(--color-cobalt);
+  background: var(--color-cobalt-fill);
   color: #fff;
 }
 
@@ -113,7 +170,7 @@ a {
     /* 24px: the smallest comfortable tap target (WCAG 2.5.8) when a box is a link or button. */
     min-height: 24px;
     padding: 0 8px;
-    border: 1px solid rgb(20 20 20 / 0.9);
+    border: 1px solid color-mix(in srgb, var(--color-ink) 90%, transparent);
     white-space: nowrap;
   }
 
@@ -138,18 +195,18 @@ a {
       box-shadow 0.2s var(--ease-paper);
   }
   .btn-primary {
-    background: var(--color-cobalt);
+    background: var(--color-cobalt-fill);
     color: #fff;
     border: 1px solid var(--color-ink);
-    box-shadow: 3px 3px 0 var(--color-ink);
+    box-shadow: 3px 3px 0 var(--color-offset);
   }
   .btn-primary:hover {
-    background: var(--color-cobalt-deep);
+    background: var(--color-cobalt-fill-deep);
   }
   /* Pressing a printed button pushes it into its shadow. */
   .btn-primary:active {
     transform: translate(3px, 3px);
-    box-shadow: 0 0 0 var(--color-ink);
+    box-shadow: 0 0 0 var(--color-offset);
   }
   /* On the ink ground: a paper button with a mustard offset. */
   .btn-light {
@@ -159,8 +216,9 @@ a {
     min-height: 48px;
     padding: 0 22px;
     border-radius: 2px;
-    background: var(--color-paper);
-    color: var(--color-ink);
+    /* Always a light paper button, on the always-dark frame. */
+    background: #edebe6;
+    color: var(--color-night);
     font-weight: 600;
     font-size: 15px;
     text-decoration: none;
@@ -168,7 +226,7 @@ a {
     transition: transform 0.2s var(--ease-paper), box-shadow 0.2s var(--ease-paper);
   }
   .btn-light:hover {
-    background: var(--color-sheet);
+    background: #f4f2ed;
   }
   .btn-light:active {
     transform: translate(3px, 3px);
@@ -190,14 +248,14 @@ a {
   /* Raised paper with a printed rule. */
   .card {
     background: var(--color-sheet);
-    border: 1px solid rgb(20 20 20 / 0.9);
+    border: 1px solid color-mix(in srgb, var(--color-ink) 90%, transparent);
     border-radius: 2px;
     box-shadow: var(--shadow-print);
   }
   /* A card inside a card or panel (a meet-up inside a request, a notice in the sign-in panel) stays flat, so depth reads as one layer. */
   .card .card,
   .panel .card {
-    border-color: rgb(20 20 20 / 0.3);
+    border-color: color-mix(in srgb, var(--color-ink) 30%, transparent);
     box-shadow: none;
   }
   /* A bigger printed panel (landing sections). */
@@ -210,7 +268,7 @@ a {
   /* Form fields: a sheet of paper with an ink rule. */
   .field {
     background: var(--color-sheet);
-    border: 1px solid rgb(20 20 20 / 0.45);
+    border: 1px solid color-mix(in srgb, var(--color-ink) 45%, transparent);
     border-radius: 2px;
     color: var(--color-ink);
   }
@@ -387,8 +445,8 @@ a {
   isolation: isolate;
   /* A lamp over the shelf: lighter paper behind the books, darker at the edges. */
   background:
-    radial-gradient(ellipse 70% 55% at 50% 52%, #f7f5f0 0%, rgb(247 245 240 / 0) 70%),
-    linear-gradient(to bottom, #e6e3dc 0%, var(--color-paper) 30%, var(--color-paper) 62%, #e2ded6 100%);
+    radial-gradient(ellipse 70% 55% at 50% 52%, var(--lamp-hi, #f7f5f0) 0%, transparent 70%),
+    linear-gradient(to bottom, var(--lamp-top, #e6e3dc) 0%, var(--color-paper) 30%, var(--color-paper) 62%, var(--lamp-bottom, #e2ded6) 100%);
   height: 100svh;
   min-height: 600px;
   overflow: hidden;
@@ -424,7 +482,7 @@ a {
   height: 25px;
   padding: 0 12px;
   margin-left: -1px;
-  border: 1px solid rgb(20 20 20 / 0.9);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 90%, transparent);
   background: transparent;
   color: var(--color-ink);
   white-space: nowrap;
@@ -439,7 +497,7 @@ a {
   top: 0;
   width: 0;
   height: 25px;
-  background: var(--color-cobalt);
+  background: var(--color-cobalt-fill);
   transition:
     width 0.6s var(--ease-paper),
     transform 0.6s var(--ease-paper);
@@ -451,9 +509,10 @@ a {
   inset-inline: 0;
   top: calc(50% + var(--H) / 2);
   height: 16px;
-  background: linear-gradient(to bottom, #e4d9c2 0%, var(--color-kraft) 60%, #c9bb9e 100%);
-  border-top: 1px solid rgb(20 20 20 / 0.25);
-  border-bottom: 5px solid var(--color-ink);
+  background: linear-gradient(to bottom, var(--plank-top, #e4d9c2) 0%, var(--plank-mid, #d9cdb4) 60%, var(--plank-bottom, #c9bb9e) 100%);
+  /* The wood's edges stay dark wood in both themes (not the flipping ink). */
+  border-top: 1px solid var(--plank-line, rgb(20 20 20 / 0.25));
+  border-bottom: 5px solid var(--plank-edge, #141414);
   box-shadow: 0 26px 40px -18px rgb(20 16 10 / 0.55);
 }
 .ts-shelf {
@@ -571,7 +630,7 @@ a {
   height: 44px;
   border: 1px solid var(--color-cobalt);
   border-radius: 50%;
-  background: rgb(237 235 230 / 0.8);
+  background: color-mix(in srgb, var(--color-paper) 80%, transparent);
   color: var(--color-cobalt);
   transform: translate(-50%, -50%) scale(0);
 }
@@ -723,8 +782,8 @@ a {
 }
 .ts-cursor[data-state="open"] .ts-cursor-ring {
   scale: 1.75;
-  background: var(--color-cobalt);
-  border-color: var(--color-cobalt);
+  background: var(--color-cobalt-fill);
+  border-color: var(--color-cobalt-fill);
 }
 .ts-cursor[data-state="open"] .ts-cursor-label {
   scale: 1;
@@ -782,16 +841,50 @@ a {
   z-index: 1;
   border-color: var(--color-mustard);
   background: var(--color-mustard);
-  color: var(--color-ink);
+  color: var(--color-night);
 }
 /* Any ink or cobalt surface opts in once: the cobalt focus ring would vanish there
    (1:1 on cobalt, 2.1:1 on ink), so it turns mustard (9.4:1 on ink, 4.45:1 on cobalt). */
 .on-dark :focus-visible {
   outline-color: var(--color-mustard);
 }
+/* (At night: mustard on the night frame 9.9:1, on the night cobalt-fill 3.6:1.) */
+
+/* The theme button shows the icon for the theme you're in, from the first paint. */
+.theme-toggle .icon-moon,
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: none;
+}
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: block;
+}
+
+/*
+  A surface that is always light paper, even at night (a cream book jacket
+  flooding the screen, say): inside it the colour roles keep their day values.
+  (The print offset can't follow here: --shadow-print is fixed on :root.)
+*/
+.paper-light {
+  color-scheme: light;
+  --color-paper: #edebe6;
+  --color-sheet: #f4f2ed;
+  --color-ink: #141414;
+  --color-muted: #66635c;
+  --color-cobalt: #1f3fb0;
+  --color-cobalt-deep: #18328c;
+  --color-vermilion: #b7351b;
+  --color-kraft: #d9cdb4;
+}
 .on-dark ::selection {
   background: var(--color-mustard);
-  color: var(--color-ink);
+  color: var(--color-night);
+}
+/* At night the frame is nearly the page's colour: a faint cream rule marks its edge. */
+:root[data-theme="dark"] .frame-top {
+  box-shadow: inset 0 -1px 0 rgb(236 230 214 / 0.14);
+}
+:root[data-theme="dark"] .frame-bottom {
+  box-shadow: inset 0 1px 0 rgb(236 230 214 / 0.14);
 }
 .app-tab-phone[aria-current="page"] {
   color: var(--color-mustard);
@@ -807,7 +900,7 @@ a {
   letter-spacing: -0.025em;
 }
 .section-title {
-  border-top: 1px solid rgb(20 20 20 / 0.9);
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 90%, transparent);
   padding-top: 14px;
   font-family: var(--font-display);
   font-size: 26px;
@@ -846,7 +939,7 @@ a {
   height: 50%;
   border: 2px solid rgb(255 255 255 / 0.9);
   border-radius: 4px;
-  box-shadow: 0 0 0 100vmax rgb(20 20 20 / 0.35);
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-night) 35%, transparent); /* a dark veil in both themes */
   transition: border-color 0.2s var(--ease-paper);
 }
 .scan-guide.is-found {
