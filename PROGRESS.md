@@ -16,7 +16,7 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 - `@axe-core/playwright` 4.11.3 added (dev only). `npm audit`: 0 in the app's own dependencies; 8 in dev tooling (typescript-eslint, minimatch, cross-spawn: Windows batch-file injection), all from before this change.
 
 **Next**
-- [ ] Zarith: restore the Supabase project; choose keep-alive ping or Pro.
+- [ ] Zarith: restore the Supabase project (dashboard → Restore). Keep-alive chosen (Dec 1): `.github/workflows/keep-alive.yml` searches the live shelf once a day (12:17 Seoul), which reads the database, so Supabase sees activity; no keys needed. It fails (and GitHub emails) whenever the live site can't read the shelf, so it doubles as an alarm. GitHub pauses scheduled workflows after 60 days without commits.
 - [ ] Dev tooling advisories: update typescript-eslint / eslint chain in its own PR.
 - [ ] Real covers (Open Library) and licensed photos (Unsplash/Pexels).
 
