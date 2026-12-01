@@ -1,0 +1,45 @@
+name: Keep Supabase awake
+
+# Supabase's free plan pauses a project after about a week with no activity
+# (it happened in late Nov 2026, and the live shelf went blank). Once a day,
+# ask the live site to search the shelf: that part of /browse reads the
+# database on every request, so Supabase sees activity. No keys needed.
+#
+# It only KEEPS the project active: a project that's already paused must be
+# restored by hand at supabase.com/dashboard.
+#
+# The run passes only when the page shows the healthy "nothing matches" answer
+# for the made-up search (proof the database was really asked). Anything else
+# (an error, a redirect, an empty page, changed wording) fails it, and GitHub
+# emails the repo owner: so it doubles as an alarm.
+#
+# GitHub turns scheduled workflows off in public repos after 60 days without
+# any repository activity; re-enable it under Actions if that happens.
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # 03:17 UTC = 12:17 in Seoul, every day
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Search the live shelf (keeps the database active)
+        run: |
+          set -eu
+          url="https://magnus-v1.vercel.app/browse?q=keep-alive-$(date +%s)"
+          body=$(curl -fsS -A "bayu-keep-alive" --retry 3 --retry-delay 20 --max-time 45 "$url")
+          case "$body" in
+            *"read the shelf just now"*)
+              echo "::error::The live site couldn't read the shelf: the Supabase project may be paused. Restore it at supabase.com/dashboard."
+              exit 1 ;;
+            *"Nothing on the shelf matches"*)
+              echo "Shelf read OK: the database answered." ;;
+            *)
+              echo "::error::Couldn't confirm the shelf was read (no answer from the search). Check the live /browse page."
+              exit 1 ;;
+          esac

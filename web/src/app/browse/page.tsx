@@ -110,6 +110,7 @@ function ResultList({ rows, error, q, mode, wishOnly, me }: { rows: SearchRow[];
           </EmptyState>
         ) : q ? (
           <EmptyState action={{ href: "/browse", label: "Clear search" }} secondary={{ href: "/wishlist", label: "Add to wishlist by ISBN" }}>
+            {/* .github/workflows/keep-alive.yml looks for "Nothing on the shelf matches": change both together. */}
             Nothing on the shelf matches &ldquo;{q}&rdquo; yet. Put it on your wishlist and it shows up in Activity when someone adds it.
           </EmptyState>
         ) : mode ? (
