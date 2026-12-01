@@ -17,12 +17,10 @@ in this folder as you need them.*
   logs · #42 Next 16.4.6 · #43 browser smoke tests in CI · #44 **open shelf**
   (browse without an account; DB functions applied live).
 - **Real data:** 1 reader (Zarith), 1 book listed. The pilot hasn't started.
-- No open PRs, no uncommitted work. The light/dark toggle was agreed but **not started**.
+- No open PRs, no uncommitted work. (Dec 1: light/dark mode added; see PROGRESS.)
 
 ## Do next, in this order (agreed with Zarith on Nov 19)
-1. **Light / dark mode toggle.** Plan in 02-DESIGN ("PLANNED 1"). Biggest job:
-   split `ink` into a text role and an always-dark frame surface before adding
-   the dark palette.
+1. ~~Light / dark mode toggle~~ **Done Dec 1** (see 02-DESIGN).
 2. **Real covers (Open Library) and licensed mood photos (Unsplash/Pexels).**
    Plan in 02-DESIGN ("PLANNED 2"). No Google Images scraping, even though Zarith
    offered: his permission can't cover others' copyright. Keep `docs/photo-credits.md`.

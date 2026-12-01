@@ -1,4 +1,6 @@
 import type { Viewport } from "next";
+import { FRAME_THEME_COLOR } from "@/lib/theme";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import Link from "next/link";
 import { BayuMark } from "@/components/bayu-mark";
 import { Suspense } from "react";
@@ -8,7 +10,7 @@ import { getSessionUser } from "@/lib/supabase/user";
 import { SignInLink } from "./sign-in-link";
 
 // viewportFit "cover" lets the phone tab bar sit above the home indicator (safe-area padding).
-export const APP_VIEWPORT: Viewport = { themeColor: "#141414", colorScheme: "light", viewportFit: "cover" };
+export const APP_VIEWPORT: Viewport = { themeColor: FRAME_THEME_COLOR, colorScheme: "light dark", viewportFit: "cover" };
 
 // The app's five places (docs/user-flow.md): a top bar on wide screens, a tab bar at the bottom on phones.
 const NAV = [
@@ -32,7 +34,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-tabs flex min-h-svh flex-col bg-paper text-ink">
       {/* The app bar: ink, like the spine of the book you're in. */}
-      <div className="on-dark bg-ink text-cream">
+      <div className="on-dark frame-top bg-night text-cream">
         <header className="mx-auto flex w-full max-w-[1100px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-8">
           <Link href="/" className="flex items-center gap-2 text-mustard no-underline" aria-label="Bayu, home">
             <BayuMark className="h-7 w-7" />
@@ -45,15 +47,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </NavLink>
             ))}
           </nav>
-          {/* Signed out (the open shelf): a way in. Reads the session, so it streams in. */}
-          <Suspense fallback={null}>
-            <SignInButton />
-          </Suspense>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            {/* Signed out (the open shelf): a way in. Reads the session, so it streams in. */}
+            <Suspense fallback={null}>
+              <SignInButton />
+            </Suspense>
+          </div>
         </header>
       </div>
       <main className="mx-auto w-full max-w-[1100px] flex-1 px-5 pt-8 pb-12 sm:px-8 sm:pt-12">{children}</main>
       {/* pb-28 on phones clears the fixed tab bar below. */}
-      <footer className="on-dark mt-8 bg-ink text-cream">
+      <footer className="on-dark frame-bottom mt-8 bg-night text-cream">
         <div className="mx-auto flex w-full max-w-[1100px] flex-wrap items-center justify-between gap-4 px-5 pt-8 pb-28 sm:px-8 sm:pb-10">
           <div className="flex flex-wrap">
             <Link href="/feedback" className="box lbl border-cream/60 text-cream no-underline">
@@ -74,7 +79,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </footer>
       <nav
         aria-label="App, tab bar"
-        className="on-dark fixed inset-x-0 bottom-0 z-[45] grid grid-cols-5 bg-ink pb-[env(safe-area-inset-bottom)] sm:hidden"
+        className="on-dark frame-bottom fixed inset-x-0 bottom-0 z-[45] grid grid-cols-5 bg-night pb-[env(safe-area-inset-bottom)] sm:hidden"
       >
         {NAV.map((item) => (
           <NavLink

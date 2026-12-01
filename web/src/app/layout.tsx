@@ -4,7 +4,9 @@ import "@fontsource-variable/newsreader/opsz-italic.css";
 import "@fontsource-variable/inter-tight";
 import "./globals.css";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
+import { ThemeSync } from "@/components/theme/theme-sync";
 import { SITE_URL } from "@/lib/site/url";
+import { PAPER_THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
 
 export const metadata: Metadata = {
   // Absolute addresses for the share card, canonical links and the sitemap.
@@ -27,18 +29,24 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Bayu", statusBarStyle: "default" },
 };
 
-// Every page is printed paper.
+// Every page is printed paper, by day or by night (light and dark mode).
 export const viewport: Viewport = {
-  themeColor: "#edebe6",
-  colorScheme: "light",
+  themeColor: PAPER_THEME_COLOR,
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="antialiased">
+    // suppressHydrationWarning: THEME_SCRIPT sets data-theme on <html> before React loads.
+    <html lang="en" className="antialiased" suppressHydrationWarning>
+      <head>
+        {/* Before paint, so the page never flashes the wrong colours. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-svh">
         {children}
         <RegisterServiceWorker />
+        <ThemeSync />
       </body>
     </html>
   );

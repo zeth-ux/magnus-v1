@@ -156,7 +156,7 @@ export function Scanner({ onDetected, onClose }: { onDetected: (isbn: string) =>
   const error = status === "error";
   return (
     <div className="flex flex-col gap-3 card p-3">
-      <div className="relative overflow-hidden rounded-[2px] bg-ink">
+      <div className="relative overflow-hidden rounded-[2px] bg-night">
         <video ref={video} className="aspect-[4/3] w-full object-cover" muted playsInline autoPlay aria-label="Camera preview" />
         {/* The guide: hold the barcode inside this box. */}
         {error ? null : (

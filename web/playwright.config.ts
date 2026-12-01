@@ -27,7 +27,7 @@ export default defineConfig({
     { name: "sign-in", testMatch: /sign-in\.setup\.ts/ },
     {
       name: "signed-out",
-      testMatch: /(landing|login|open-shelf)\.spec\.ts/,
+      testMatch: /(landing|login|open-shelf|theme)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"] },
     },
     {
@@ -42,6 +42,13 @@ export default defineConfig({
       testMatch: /app\.spec\.ts/,
       dependencies: ["sign-in"],
       use: { ...devices["Pixel 7"], ...signedIn },
+    },
+    {
+      // Accessibility in both themes, signed in (so the app pages are checked too).
+      name: "a11y",
+      testMatch: /a11y\.spec\.ts/,
+      dependencies: ["sign-in"],
+      use: { ...devices["Desktop Chrome"], ...signedIn },
     },
     {
       name: "phone-camera",

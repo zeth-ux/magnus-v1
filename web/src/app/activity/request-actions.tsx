@@ -45,7 +45,7 @@ export function RequestActions({ request, title, ops }: { request: string; title
               aria-label={`${o.op === "report" ? "Yes, report it" : o.label}: ${title}`}
               className={
                 o.op === "report"
-                  ? "btn-primary !min-h-11 !bg-vermilion"
+                  ? "btn-primary !min-h-11 !bg-vermilion-fill"
                   : o.primary
                     ? "btn-primary !min-h-10 !px-4"
                     : "btn-quiet !min-h-11"

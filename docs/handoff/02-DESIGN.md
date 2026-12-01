@@ -86,37 +86,16 @@ skips text on gradients, so check those by hand).
 
 ---
 
-## PLANNED 1: Light / dark mode toggle (next task)
-Zarith chose: toggle, not a switch to dark. Order agreed: open shelf ✓ → **dark mode** → photos.
-
-**Behaviour.** A sun/moon button in the app bar and the landing header. First
-visit follows the phone (`prefers-color-scheme`); the choice is remembered
-(`localStorage`, wrapped in try/catch). Set `data-theme="light|dark"` on
-`<html>` with a tiny inline script in `<head>` **before paint** (CSP already
-allows inline scripts) so there's no flash. Update `<meta name="theme-color">`
-per theme (layout and `AUTH_VIEWPORT`/`APP_VIEWPORT` hard-code light colours today).
-
-**The one real piece of work.** `ink` means two things today: *text* (must turn
-light in dark mode) and *the dark frame* (app bar, footers, tab bar: must stay
-dark). Split them first:
-- Keep `ink`/`paper`/`sheet`/`muted` as *roles* that flip per theme.
-- Add an always-dark surface token (e.g. `night`) for the app bar, footers and
-  tab bar, and a matching text token; replace `bg-ink text-cream` on those.
-- ~280 colour utility uses and ~19 hard-coded hex values in `.tsx`
-  (e.g. `content/shelf.ts` cover colours, `#fff6e8` text on vermilion books):
-  audit each. Book covers/spines keep their print inks in both themes.
-
-**Dark palette (proposal; check every pair).** Ground: deep blue-black (around
-`#12141c`), raised sheet a step lighter, text cream `#f1e9d6`, muted text around
-`#a8a49a`, cobalt **brightened** for text/links on dark (the `#1f3fb0` is too dark
-on dark: aim ≥4.5:1), mustard as the loud colour. Print shadows become a darker
-offset or a cobalt one; decide by screenshot. Paper grain: lower opacity. It must
-still read as Bayu at night, **not** Bolahh's orange-on-black.
-
-**Done means:** both themes screenshotted on phone + desktop for landing,
-browse, book page, add, activity, me, login; Lighthouse accessibility 100 in
-both; Playwright runs the suite in both (a project with `colorScheme: "dark"`);
-the toggle is keyboard-reachable with an accessible name ("Dark mode", pressed state).
+## DONE: Light / dark mode toggle (2026-12-01)
+Built as planned; the rules are in `docs/brand.md` ("Light and dark mode"). In
+short: the colour roles flip through CSS variables under `:root[data-theme="dark"]`
+(`globals.css`); fixed colours (`night`, `cobalt-fill`, `vermilion-fill`, cream,
+mustard, print inks) don't. `lib/theme.ts` holds the before-paint script and the
+browser-bar colours; `components/theme/theme-toggle.tsx` is the button (in the app
+bar and landing header). Tests: `e2e/theme.spec.ts` (follows the phone, toggle,
+remembered, browser bar) and `e2e/a11y.spec.ts` (axe WCAG A/AA, every main page,
+both themes). When you add UI: use `bg-night` for always-dark, `bg-cobalt-fill`
+under white text, and let axe tell you about contrast.
 
 ## PLANNED 2: Real covers and licensed photos
 Zarith said "search photos of books on Google, I give permission". His permission
