@@ -4,6 +4,19 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 
 ---
 
+## 2026-12-01: Keep-alive for Supabase
+
+**Done**
+- Zarith chose the free keep-alive over Supabase Pro. `.github/workflows/keep-alive.yml` opens `/browse?q=keep-alive-<time>` on the live site once a day (12:17 Seoul); that part of the page reads the database on every request, so Supabase sees activity. No keys or secrets; `permissions: {}`.
+- It passes only when the page shows the healthy "Nothing on the shelf matches" answer (proof the database answered); an error, a redirect, an empty page or changed wording fails it, and GitHub emails, so it's also an alarm. `browse/page.tsx` has a comment on that text.
+- It can't un-pause a project: until the Supabase project is restored, every run is red (expected).
+- Steve reviewed: his should-fix items (check for success, not just for the error; README row) and nits are in.
+
+**Next**
+- [ ] Zarith: restore the Supabase project, then run the workflow by hand (Actions → Keep Supabase awake → Run workflow) to see it go green.
+
+---
+
 ## 2026-12-01: Light and dark mode
 
 **Done**
@@ -16,7 +29,7 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 - `@axe-core/playwright` 4.11.3 added (dev only). `npm audit`: 0 in the app's own dependencies; 8 in dev tooling (typescript-eslint, minimatch, cross-spawn: Windows batch-file injection), all from before this change.
 
 **Next**
-- [ ] Zarith: restore the Supabase project (dashboard → Restore). Keep-alive chosen (Dec 1): `.github/workflows/keep-alive.yml` searches the live shelf once a day (12:17 Seoul), which reads the database, so Supabase sees activity; no keys needed. It fails (and GitHub emails) whenever the live site can't read the shelf, so it doubles as an alarm. GitHub pauses scheduled workflows after 60 days without commits.
+- [ ] Zarith: restore the Supabase project (dashboard → Restore).
 - [ ] Dev tooling advisories: update typescript-eslint / eslint chain in its own PR.
 - [ ] Real covers (Open Library) and licensed photos (Unsplash/Pexels).
 

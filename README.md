@@ -34,7 +34,8 @@ Ship a real, deployed product that:
 | Auth + DB | **Supabase** (`@supabase/ssr`) | Magic link + Google sign-in; Postgres with Row Level Security next |
 | Fonts | Newsreader + Inter Tight, self-hosted via Fontsource | No third-party font calls |
 | Tests | **Vitest** + **PGlite** (Postgres in memory) | Core logic: redirect safety, the credit ledger and lending lifecycle (SQL tested in real Postgres) |
-| CI | GitHub Actions (`.github/workflows/ci.yml`) | Lint, typecheck, test, build on every PR |
+| CI | GitHub Actions (`.github/workflows/ci.yml`) | Lint, typecheck, test, build and browser tests on every PR |
+| Keep-alive | GitHub Actions (`.github/workflows/keep-alive.yml`) | Searches the live shelf once a day so the free Supabase project doesn't pause; fails (and emails) if the search can't be confirmed |
 | Hosting | Vercel (app) + Supabase (database) | Free tiers for the pilot |
 
 ## Run it locally
