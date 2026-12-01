@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { COVER_REMOTE_PATTERNS } from "./src/lib/books/cover-url";
+import { PHOTO_REMOTE_PATTERNS } from "./src/content/photos";
 
 /**
  * Security headers on every response.
@@ -78,10 +79,11 @@ const nextConfig: NextConfig = {
   // readers' browsers never talk to Open Library or Google, and each cover is
   // cached for 30 days. The allowed addresses live in lib/books/cover-url.ts.
   images: {
-    remotePatterns: COVER_REMOTE_PATTERNS.map((p) => ({ ...p })),
+    // Book covers (lib/books/cover-url.ts) and the few mood photos (content/photos.ts), nothing else.
+    remotePatterns: [...COVER_REMOTE_PATTERNS.map((p) => ({ ...p })), ...PHOTO_REMOTE_PATTERNS],
     minimumCacheTTL: 2_592_000,
     qualities: [75],
-    // Only the widths covers are drawn at (fewer variants to make and cache).
+    // Only the widths covers and photos are drawn at (fewer variants to make and cache).
     deviceSizes: [640, 750, 828, 1080],
     imageSizes: [96, 128, 256, 384],
   },

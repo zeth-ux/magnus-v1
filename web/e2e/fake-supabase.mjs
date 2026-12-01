@@ -88,7 +88,14 @@ const RPC = {
   search_shelf: () => rows,
   wished_and_available: () => rows,
   // The open shelf (signed out): what public_search_shelf / public_copy return, never owners or notes.
-  public_search_shelf: () => rows.map(publicRow),
+  // Filters like the real function: mode, then title or author containing the query.
+  public_search_shelf: (args) => {
+    const needle = (args?.p_query ?? "").trim().toLowerCase();
+    return rows
+      .filter((r) => !args?.p_mode || r.mode === args.p_mode)
+      .filter((r) => !needle || `${r.title} ${r.authors.join(" ")}`.toLowerCase().includes(needle))
+      .map(publicRow);
+  },
   public_copy: (args) => publicCopy(rows.find((r) => r.copy_id === args?.p_copy) ?? rows[1]),
   // The landing shelf: no owners or notes for signed-out visitors.
   public_shelf: () => rows.map((r) => ({ copy_id: r.copy_id, isbn: r.isbn, title: r.title, authors: r.authors, mode: r.mode, lend_max: r.lend_max, area: r.area })),

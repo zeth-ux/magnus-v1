@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { PHOTOS } from "@/content/photos";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell, APP_VIEWPORT } from "@/components/app/app-shell";
@@ -110,14 +111,14 @@ function ResultList({ rows, error, q, mode, wishOnly, me }: { rows: SearchRow[];
             {q ? <>None of your wishlist books matching &ldquo;{q}&rdquo; are on the shelf yet.</> : "None of your wishlist books are on the shelf yet."} They show up here, and in Activity, when someone adds one.
           </EmptyState>
         ) : q ? (
-          <EmptyState action={{ href: "/browse", label: "Clear search" }} secondary={{ href: "/wishlist", label: "Add to wishlist by ISBN" }}>
+          <EmptyState photo={PHOTOS.openBook} action={{ href: "/browse", label: "Clear search" }} secondary={{ href: "/wishlist", label: "Add to wishlist by ISBN" }}>
             {/* .github/workflows/keep-alive.yml looks for "Nothing on the shelf matches": change both together. */}
             Nothing on the shelf matches &ldquo;{q}&rdquo; yet. Put it on your wishlist and it shows up in Activity when someone adds it.
           </EmptyState>
         ) : mode ? (
           <EmptyState action={{ href: "/browse", label: "Show all books" }}>Nothing {mode === "give" ? "to give" : "to lend"} on the shelf right now.</EmptyState>
         ) : (
-          <EmptyState action={{ href: "/add", label: "Add a book" }}>The shelf is empty so far. Be the first to put a book on it.</EmptyState>
+          <EmptyState photo={PHOTOS.openBook} action={{ href: "/add", label: "Add a book" }}>The shelf is empty so far. Be the first to put a book on it.</EmptyState>
         )
       ) : (
         <>
