@@ -97,7 +97,7 @@ remembered, browser bar) and `e2e/a11y.spec.ts` (axe WCAG A/AA, every main page,
 both themes). When you add UI: use `bg-night` for always-dark, `bg-cobalt-fill`
 under white text, and let axe tell you about contrast.
 
-## PLANNED 2: Real covers (DONE Dec 1) and licensed photos (next)
+## PLANNED 2: Real covers and licensed photos (both DONE Dec 1)
 - **Real covers, done:** `PrintCover` lays the real cover over the screen print
   for real copies (never the sample books): Open Library's large cover by ISBN,
   then the cover stored when the book was added (Google Books, asked at zoom 2).
@@ -108,11 +108,17 @@ under white text, and let axe tell you about contrast.
   `images.remotePatterns`, cached 30 days): readers' browsers never contact Open
   Library or Google. Tests: `e2e/covers.spec.ts` (answers the image requests
   itself: cover shows with its label; no cover → print stays, no broken image).
-- **Mood photos: Unsplash and Pexels only** (free licence, commercial use OK):
-  shelves, reading in a café, paperback stacks. For the landing, empty states and
-  sign-in. Record each photo's source URL and photographer in
-  `docs/photo-credits.md`. **Never** use random Google Images results, and no
-  photos of real, identifiable people.
+- **Mood photos, done:** three Unsplash photos, each a "plate" (`components/app/mood-photo.tsx`):
+  ink rule, print offset shadow, a small "Photo: name, Unsplash" credit under it,
+  dimmed a little at night. Where: the landing's closing beside "Finished a
+  book?" (used paperbacks; cream rule and a mustard offset on the night ground),
+  Browse's empty shelf and no-match states (an open book; under the words on
+  phones so the action comes first), and the 404 (a book-barn aisle). The list,
+  with the allow-list the image optimiser uses, is `content/photos.ts`; the
+  rules and credits are in `docs/photo-credits.md`. Unsplash/Pexels only,
+  never Google Images, no people. If a photo can't load, its plate disappears.
+- **Sign-in has no photo on purpose:** it already has the shelf art on cobalt,
+  and a photo on phones would push the email field below the fold.
 - Better still, later: Zarith's own photos (books, his shelf, Ansan meet-up spots).
   He was asked for 10–20 daylight phone photos.
 

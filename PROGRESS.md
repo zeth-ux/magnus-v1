@@ -4,6 +4,25 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 
 ---
 
+## 2026-12-01: Mood photos
+
+**Done**
+- Three real photos from Unsplash (free licence, no people, all credited), each printed onto the page as a "plate" with an ink rule, the print offset shadow and a small credit line linking to the photo (`components/app/mood-photo.tsx`):
+  - the landing's closing, beside "Finished a book? Let it breeze on.": a market stall of used paperbacks (Waldemar Brandt), cream rule and mustard offset on the night ground;
+  - Browse, when the shelf is empty or a search finds nothing: an open book with a cup (Yannick Pulver), beside the words, under them on phones so the message and button come first;
+  - the 404 page: an aisle in a book barn (Dan Wayman).
+- Sign-in stays as it is: it already has the shelf art, and a photo on phones would push the email field down.
+- Same safety as covers: photos load through our image optimiser (readers' browsers never contact Unsplash), allowed by exact photo id and one fixed query (`?w=1600&q=80&fm=jpg`, so the optimiser never pulls a full-size original). `content/photos.ts` holds the list and builds the allow-list; `photos.test.ts` checks every photo is allowed and look-alikes aren't. If a photo can't load, its whole plate disappears. Dimmed slightly at night.
+- `docs/photo-credits.md`: the rules (Unsplash only for now, no people, credit always, never caption as Ansan) and a row per photo.
+- Why remote and not in `web/public/`: the build sandbox can't download files. Self-hosting is simpler at runtime (no Unsplash dependency) and an easy switch later; Zarith's own photos will be self-hosted.
+- **Steve's review:** no blocking items. Fixed: the empty-state photo came before the words in the page order (screen readers and keyboards met the credit link first) → words first, photo after; tests now check the real `next.config.ts` allow-list (for covers too), so dropping it fails a test instead of silently hiding photos; axe now checks the photo plates and credit lines in both themes; "(opens in a new tab)" for screen readers; a real load check in the e2e; a test for the 404 photo; type renamed to `Photo`.
+- Tests: `e2e/photos.spec.ts` (photo + credit on the landing, the no-match state and the 404; plate gone when the photo fails; axe on the plates in light and dark). The fake Supabase's `public_search_shelf` now filters by query and mode like the real one. 219 unit tests, 77 browser tests. Checked on the Vercel preview: phone and desktop, light and dark.
+
+**Next**
+- [ ] Replace them with Zarith's own photos when he has them (his shelf, Ansan meet-up spots): `web/public/photos/`, no credit needed.
+
+---
+
 ## 2026-12-01: Real book covers
 
 **Done**
@@ -17,7 +36,7 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 - [ ] Check real covers on the live site once a real book with an Open Library cover is listed (the redirect from Open Library to archive.org goes through Vercel's image service; also how Google answers zoom=2 for some books).
 - [ ] What Vercel's Hobby plan does past its image allowance isn't verified: check the Usage page. A Vercel Firewall rate limit on `/_next/image` would stop anyone burning it on purpose (a project setting: Zarith's call).
 - [ ] Backfill: store Open Library cover ids (`/b/id/`) for books added via Google, so fewer covers depend on the rate-limited ISBN lookup.
-- [ ] Licensed mood photos (Unsplash/Pexels) for the landing, empty states and sign-in.
+- [x] Licensed mood photos: done (next entry up).
 
 ---
 
