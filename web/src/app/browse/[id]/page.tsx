@@ -8,7 +8,7 @@ import { Rise } from "@/components/motion/rise";
 import { getSessionUser, type ServerClient } from "@/lib/supabase/user";
 import { dressCopy } from "@/lib/shelf/dress";
 import { CONDITIONS } from "@/lib/books/validate";
-import { RequestForm } from "./request-form";
+import { RequestForm, type AskedStatus } from "./request-form";
 import { WishButton } from "../../wishlist/wish-button";
 import { seoulDate } from "@/lib/dates";
 import { lendDays, type LendMax } from "@/lib/books/lend";
@@ -100,7 +100,8 @@ async function CopyDetail({ params }: Pick<PageProps<"/browse/[id]">, "params">)
     note: copy.note ?? "",
   };
   const isMine = copy.owner_id === user.id;
-  const myRequest = (mine?.[0] ?? null) as { id: string; status: string } | null;
+  // The query only asks for open requests, so the status is one of these three.
+  const myRequest = (mine?.[0] ?? null) as { id: string; status: AskedStatus } | null;
 
   const facts = [copy.mode === "give" ? "To give" : "To lend", copy.mode === "give" ? "Yours to keep" : `Up to ${look.lendFor?.toLowerCase()}`, CONDITIONS[copy.condition]];
 
@@ -161,18 +162,18 @@ async function CopyDetail({ params }: Pick<PageProps<"/browse/[id]">, "params">)
         <div className="mt-2 flex flex-col gap-5 border-t border-ink/90 pt-6">
           {isMine ? (
             <p className="text-[16px] text-ink/80">This is your book. Requests for it appear in Activity.</p>
-          ) : myRequest ? (
-            <p role="status" className="card p-5 text-[16px] leading-[1.5]">
-              {myRequest.status === "requested"
-                ? "You've asked for this book. Waiting for the owner to answer."
-                : myRequest.status === "accepted"
-                  ? "The owner accepted. Agree where and when to meet, then confirm the handover in Activity."
-                  : "You're borrowing this book."}
-            </p>
-          ) : copy.status !== "available" ? (
-            <p className="text-[16px] text-ink/80">This book isn&apos;t available right now.</p>
+          ) : myRequest || copy.status === "available" ? (
+            // One component for "ask" and "you've asked": sending a request refreshes this page,
+            // and keeping the same component in this spot keeps its "Request sent." (and focus).
+            <RequestForm
+              copyId={copy.id}
+              mode={copy.mode}
+              minDate={seoulDate(1)}
+              maxDate={seoulDate(lendFor)}
+              asked={myRequest?.status ?? null}
+            />
           ) : (
-            <RequestForm copyId={copy.id} mode={copy.mode} minDate={seoulDate(1)} maxDate={seoulDate(lendFor)} />
+            <p className="text-[16px] text-ink/80">This book isn&apos;t available right now.</p>
           )}
           {!isMine ? <WishButton isbn={copy.isbn} title={copy.books.title} wished={Boolean(myWish)} /> : null}
         </div>

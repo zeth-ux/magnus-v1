@@ -4,6 +4,23 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 
 ---
 
+## 2026-12-01: Request flow browser test (and the bug it found)
+
+**Done**
+- `e2e/request-flow.spec.ts` clicks through the request flow as a reader would: ask for a book on its page → "Request sent." → the page remembers you asked → it's in Activity under "Your requests" (waiting for the owner) → cancel it → it moves to "Earlier" and the book can be asked for again. A refused request (no credit left) shows the database's own reason. As an owner, two readers ask for the same book: accept one, and the other can then only be declined.
+- **Bug it found (same code runs live):** sending a request refreshes the book page, and the page swapped the form for "You've asked for this book", so the "Request sent." confirmation never showed and keyboard/screen-reader focus fell back to the top of the page. Fixed: the form and the "you've asked" message are now one component (`RequestForm` with `asked`), so it survives the refresh and keeps the confirmation and focus. The server decides what shows: "Request sent." only while the server also says "requested". And because Next (Cache Components) keeps a page you leave hidden instead of unmounting it, the form forgets "Request sent." when hidden (a layout-effect cleanup, as in Next's guide "Resetting stale status messages"), so pressing Back from Activity shows the truth (the form if you cancelled, "You've asked" if not), never a stale confirmation. Two tests do exactly that through client-side navigation, and the second fails if the reset is removed (checked).
+- **Fake Supabase grew up:** requests are now state (`request_copy`, `respond_request`, `cancel_request` with the real functions' checks and messages, in order, apart from copy status and the limits, which Postgres tests cover; `POST /__reset`, also called in global setup), and `requests` queries are filtered (eq / in / not.in) like PostgREST; an unknown filter is logged, like an unknown RPC. Two separate readers (Hafiz, Nadia) ask for my book. Before, every query got the same three rows, so every book page said "You've asked for this book" and the request form was never rendered in any test. The flow test runs in order, after every other project (so nothing reads requests while it changes them).
+- axe now checks the request form itself (Pachinko's page; Circe's only ever showed "You're borrowing this book").
+- **Steve's review:** blocked once (the stale "Request sent." on Back, above), fixed and tested; then on re-review a ref-based reset that only runs on hide and a Back test without cancelling; his should-fix items (run the flow last, the fake's missing checks, axe on the form, noisy filters) and nits (id padding, separate readers, reset in setup, one `AskedStatus` type) are in.
+- Activity's sections ("Asked of you", "Your requests", "Earlier") are now named regions (`aria-labelledby`), so screen readers can jump between them (and tests can find them).
+- 219 unit tests, 82 browser tests.
+- Not covered now: an incoming *lend* on Activity (Hafiz's request became a give, as the copy is one), so axe no longer sees the owner's "wants to borrow it until…" line. Add one on a copy the flow doesn't touch if that line changes.
+
+**Next**
+- [ ] The rest of the lifecycle in the browser (meet-up → handover → return) once it matters: add `agree_meetup`, `confirm_handover`, `confirm_return` to the fake.
+
+---
+
 ## 2026-12-01: Mood photos
 
 **Done**

@@ -37,6 +37,15 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], ...signedIn },
     },
     {
+      // The request flow changes the fake's requests, so it runs in order, after every
+      // other project that reads them (dependencies), never alongside them. So if one of
+      // those fails, the flow is skipped (not passed), and --project=request-flow runs them all first.
+      name: "request-flow",
+      testMatch: /request-flow\.spec\.ts/,
+      dependencies: ["sign-in", "signed-in", "signed-in-phone", "a11y", "phone-camera"],
+      use: { ...devices["Desktop Chrome"], ...signedIn },
+    },
+    {
       // Phones are who Bayu is for: the same pages with the bottom tab bar.
       name: "signed-in-phone",
       testMatch: /app\.spec\.ts/,

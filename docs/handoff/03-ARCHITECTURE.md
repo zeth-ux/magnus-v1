@@ -122,6 +122,10 @@ build time. Zarith's local values live in `web/.env.local`: **don't read it**.
   showing a generated EAN-13 (`e2e/barcode-video.mjs`). Any page error, console
   error or crash screen fails a test. The fake logs `[fake supabase] unhandled …`
   for calls it doesn't know: add them.
+- **Request flow** (`e2e/request-flow.spec.ts`, its own project, serial, runs after all others): the fake keeps
+  requests as state (`request_copy`, `respond_request`, `cancel_request`, with the real
+  functions' messages; `POST /__reset` restores them) and filters `requests` queries
+  (eq / in / not.in) like PostgREST. Add new request functions there when the app uses them.
 - e2e builds go to `.next-e2e` (`BAYU_E2E=1` → `distDir`), never over `.next`.
 - **`npm run dev:fake`**: dev server on :3100 against the fake. Build UI without email.
 - **CI** (`.github/workflows/ci.yml`): job 1 lint/typecheck/test/build; job 2
