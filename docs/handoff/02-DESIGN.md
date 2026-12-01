@@ -97,16 +97,17 @@ remembered, browser bar) and `e2e/a11y.spec.ts` (axe WCAG A/AA, every main page,
 both themes). When you add UI: use `bg-night` for always-dark, `bg-cobalt-fill`
 under white text, and let axe tell you about contrast.
 
-## PLANNED 2: Real covers and licensed photos
-Zarith said "search photos of books on Google, I give permission". His permission
-can't cover photographers' and publishers' rights, so:
-- **Book covers: Open Library** by ISBN
-  (`https://covers.openlibrary.org/b/isbn/{isbn}-M.jpg?default=false`), Google
-  Books as fallback. `books.cover_url` already exists (a CHECK allows only Google
-  Books and Open Library hosts) but the UI doesn't show it yet. Show the real
-  cover on cards, the book page and the turning shelf's open book; keep the
-  screen-print art as the fallback and for spines. Allow the hosts in
-  `next.config.ts` (`images.remotePatterns`) and the CSP `img-src`.
+## PLANNED 2: Real covers (DONE Dec 1) and licensed photos (next)
+- **Real covers, done:** `PrintCover` lays the real cover over the screen print
+  for real copies (never the sample books): Open Library's large cover by ISBN,
+  then the cover stored when the book was added (Google Books, asked at zoom 2).
+  `lib/books/covers.ts` picks the sources; `components/turning-shelf/real-cover.tsx`
+  fades it in once loaded, tries the next source on error (or on a 1x1 "no cover"
+  pixel), and vanishes if none works, so the print shows. A Give/Lend box stays on
+  the real cover. Loaded through our own image optimiser (`next/image`,
+  `images.remotePatterns`, cached 30 days): readers' browsers never contact Open
+  Library or Google. Tests: `e2e/covers.spec.ts` (answers the image requests
+  itself: cover shows with its label; no cover → print stays, no broken image).
 - **Mood photos: Unsplash and Pexels only** (free licence, commercial use OK):
   shelves, reading in a café, paperback stacks. For the landing, empty states and
   sign-in. Record each photo's source URL and photographer in

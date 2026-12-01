@@ -850,6 +850,13 @@ a {
 }
 /* (At night: mustard on the night frame 9.9:1, on the night cobalt-fill 3.6:1.) */
 
+/* On small thumbnails (the Browse list) the Give/Lend box on a real cover would be a speck: hide it there. */
+@container (max-width: 119px) {
+  .real-cover-label {
+    display: none;
+  }
+}
+
 /* The theme button shows the icon for the theme you're in, from the first paint. */
 .theme-toggle .icon-moon,
 :root[data-theme="dark"] .theme-toggle .icon-sun {

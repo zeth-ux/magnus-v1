@@ -4,6 +4,23 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 
 ---
 
+## 2026-12-01: Real book covers
+
+**Done**
+- Real copies now show their **real cover** over the screen-printed one, on the turning shelf, the Browse list and the book page (sample books keep their printed covers: that's the landing's designed look). Sources, best first: Open Library's large cover by ISBN, then the cover stored when the book was added (Google Books, sharper zoom, no page curl). It fades in once loaded; on a missing cover (404, or Open Library's 1x1 pixel) it tries the next and finally disappears, leaving the print, so there's never a gap or a broken image. A small Give/Lend box stays on the real cover.
+- **Privacy:** covers load through our own image optimiser (`next/image`, cached 30 days), so a reader's browser never contacts Open Library or Google; the report-only CSP no longer allows the cover hosts, so a direct fetch would be reported. The allowed addresses are one list (`COVER_REMOTE_PATTERNS` in `lib/books/cover-url.ts`, used by `next.config.ts`), kept narrow (exact paths, the ISBN query pinned to `?default=false`) and checked by a unit test against Next's own matcher. Widths limited to the sizes we draw.
+- **Steve's review:** the stored Open Library cover (`/b/id/…`) wasn't allowed (the fallback could never load, and `next dev` would have crashed) → fixed and tested; a shelf slot could keep the previous book's cover state → `RealCover` keyed by its sources; Open Library rate-limits lookups by ISBN (about 100 per 5 minutes per IP) → a stored cover id now goes first; the e2e filter now ignores only expected 404s from the optimiser; the label hides on tiny thumbnails.
+- `safeCoverUrl` moved to `lib/books/cover-url.ts` (no server-only code) so covers can be picked in the browser too. The fake Supabase's `public_copy` now returns the book asked for (it always returned Circe).
+- Tests: `covers.test.ts` (sources, order, rejecting unknown hosts and bad ISBNs) and `e2e/covers.spec.ts` (the browser's cover requests are answered by the test: a found cover shows with its label, asked through our optimiser from Open Library; when none is found the print stays and no `<img>` is left). Screenshots checked in both themes on desktop and phone.
+
+**Next**
+- [ ] Check real covers on the live site once a real book with an Open Library cover is listed (the redirect from Open Library to archive.org goes through Vercel's image service; also how Google answers zoom=2 for some books).
+- [ ] What Vercel's Hobby plan does past its image allowance isn't verified: check the Usage page. A Vercel Firewall rate limit on `/_next/image` would stop anyone burning it on purpose (a project setting: Zarith's call).
+- [ ] Backfill: store Open Library cover ids (`/b/id/`) for books added via Google, so fewer covers depend on the rate-limited ISBN lookup.
+- [ ] Licensed mood photos (Unsplash/Pexels) for the landing, empty states and sign-in.
+
+---
+
 ## 2026-12-01: Keep-alive for Supabase
 
 **Done**

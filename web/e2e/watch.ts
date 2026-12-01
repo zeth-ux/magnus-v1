@@ -5,11 +5,18 @@ import { expect, type Page } from "@playwright/test";
  * console errors (our error boundary logs "[page error]" instead of throwing;
  * Chromium also logs Content-Security-Policy violations there).
  */
-export function watchForErrors(page: Page) {
+export async function watchForErrors(page: Page) {
+  // Book covers come from the internet (Open Library, through /_next/image); tests mustn't.
+  // Answer "no cover" unless a test sets its own answer (a later page.route wins).
+  await page.route("**/_next/image**", (route) => route.fulfill({ status: 404, body: "" }));
   const problems: string[] = [];
   page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
   page.on("console", (m) => {
-    if (m.type() === "error") problems.push(`console error: ${m.text()}`);
+    if (m.type() !== "error") return;
+    // A real book cover that isn't found (404) is expected: the printed cover stays (real-cover.tsx).
+    // Anything else from the image optimiser (400 "not allowed", 500) is a real problem.
+    if (m.location().url.includes("/_next/image") && m.text().includes("404")) return;
+    problems.push(`console error: ${m.text()}`);
   });
   return {
     /** No crash screen, no uncaught error, nothing in the console. */

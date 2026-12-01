@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { coverCandidates } from "@/lib/books/covers";
+import { RealCover } from "./real-cover";
 import { BayuMark } from "@/components/bayu-mark";
 import type { ShelfCopy } from "@/content/shelf";
 import { PatternDef, Sun } from "@/components/shelf/cover-art";
@@ -24,8 +26,14 @@ function Print({ copy, id }: { copy: ShelfCopy; id: string }) {
   );
 }
 
-export function PrintCover({ copy, className = "" }: { copy: ShelfCopy; className?: string }) {
+/**
+ * The screen-printed cover. For a real copy, the book's real cover (when one
+ * can be found) is laid over it; the print stays underneath as the fallback.
+ * `sizes` tells the image optimiser how wide the cover is drawn.
+ */
+export function PrintCover({ copy, className = "", sizes = "(max-width: 767px) 60vw, 30vw" }: { copy: ShelfCopy; className?: string; sizes?: string }) {
   const id = `pc-${useId().replace(/:/g, "")}`;
+  const sources = !copy.sample && copy.isbn ? coverCandidates(copy.isbn, copy.coverUrl) : [];
   return (
     // Decorative everywhere: the title, author and mode are always written out beside it.
     <div aria-hidden="true" className={`print-cover ${className}`} style={{ background: copy.colour, color: copy.text }}>
@@ -46,6 +54,8 @@ export function PrintCover({ copy, className = "" }: { copy: ShelfCopy; classNam
           </span>
         </span>
       </div>
+      {/* Keyed by its sources: when a shelf slot shows a different book, its cover starts over. */}
+      {sources.length ? <RealCover key={sources.join(" ")} sources={sources} sizes={sizes} label={copy.mode === "give" ? "Give" : "Lend"} /> : null}
     </div>
   );
 }

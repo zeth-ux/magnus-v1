@@ -3,7 +3,7 @@ import { watchForErrors } from "./watch";
 
 test.describe("landing page", () => {
   test("renders the shelf from Supabase, the sections and the footer, with no errors", async ({ page }) => {
-    const watch = watchForErrors(page);
+    const watch = await watchForErrors(page);
     await page.goto("/");
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

@@ -8,7 +8,7 @@ import { watchForErrors } from "./watch";
  * native one Chrome on Android uses: a real phone is still the check for that.
  */
 test("scanning a barcode fills in the ISBN and finds the book", async ({ page }) => {
-  const watch = watchForErrors(page);
+  const watch = await watchForErrors(page);
   await page.goto("/add");
   await page.getByRole("button", { name: "Scan barcode" }).click();
 

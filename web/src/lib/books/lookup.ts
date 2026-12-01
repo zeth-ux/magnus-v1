@@ -1,5 +1,7 @@
 import "server-only";
 import { normalizeIsbn } from "./isbn";
+// In cover-url.ts (no server-only code) so covers can be picked in the browser too.
+import { safeCoverUrl } from "./cover-url";
 
 export type BookInfo = {
   isbn: string;
@@ -11,18 +13,7 @@ export type BookInfo = {
 
 type Fetch = typeof fetch;
 
-/** Cover images may only come from the lookup services' own image hosts. */
-export const COVER_HOSTS = ["books.google.com", "books.googleusercontent.com", "covers.openlibrary.org"];
 
-export function safeCoverUrl(url: unknown): string | null {
-  if (typeof url !== "string" || url.length === 0 || url.length > 500) return null;
-  try {
-    const u = new URL(url.replace(/^http:\/\//, "https://"));
-    return u.protocol === "https:" && COVER_HOSTS.includes(u.hostname) ? u.toString() : null;
-  } catch {
-    return null;
-  }
-}
 
 const yearOf = (date: unknown): number | null => {
   const y = typeof date === "string" ? Number.parseInt(date.match(/\d{4}/)?.[0] ?? "", 10) : NaN;

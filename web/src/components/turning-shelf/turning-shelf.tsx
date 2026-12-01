@@ -487,7 +487,7 @@ export function TurningShelf({ copies, label, onOpen, start = 0 }: TurningShelfP
                   <PrintSpine copy={copy} />
                 </div>
                 <div className="ts-face ts-cover">
-                  <PrintCover copy={copy} />
+                  <PrintCover copy={copy} sizes="(max-width: 767px) 45vw, 24vw" />
                 </div>
                 <div className="ts-face ts-top" />
               </div>

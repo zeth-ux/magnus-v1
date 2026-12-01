@@ -27,7 +27,7 @@ type CopyRow = {
   note: string | null;
   status: string;
   owner_id: string;
-  books: { title: string; authors: string[] | null; published_year: number | null } | null;
+  books: { title: string; authors: string[] | null; published_year: number | null; cover_url: string | null } | null;
   profiles: { display_name: string; area: string } | null;
 };
 
@@ -56,7 +56,7 @@ async function CopyDetail({ params }: Pick<PageProps<"/browse/[id]">, "params">)
   const { data, error } = await supabase
     .from("copies")
     .select(
-      "id, isbn, mode, lend_max, condition, note, status, owner_id, books(title, authors, published_year), profiles!copies_owner_id_fkey(display_name, area)",
+      "id, isbn, mode, lend_max, condition, note, status, owner_id, books(title, authors, published_year, cover_url), profiles!copies_owner_id_fkey(display_name, area)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -95,6 +95,7 @@ async function CopyDetail({ params }: Pick<PageProps<"/browse/[id]">, "params">)
       mode: copy.mode,
       lend_max: copy.lend_max,
       area: copy.profiles.area,
+      cover_url: copy.books.cover_url,
     }),
     note: copy.note ?? "",
   };
@@ -186,6 +187,7 @@ type PublicCopyRow = {
   title: string;
   authors: string[] | null;
   published_year: number | null;
+  cover_url: string | null;
   mode: "give" | "lend";
   lend_max: LendMax | null;
   condition: keyof typeof CONDITIONS;

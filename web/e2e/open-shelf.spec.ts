@@ -9,7 +9,7 @@ const PRIVATE = /Aina|Hafiz|Sofea|Danial|Mei|Zarith|on the 4 bus|worth every pag
 
 test.describe("the open shelf, signed out", () => {
   test("anyone can browse the shelf, without seeing who owns what", async ({ page }) => {
-    const watch = watchForErrors(page);
+    const watch = await watchForErrors(page);
     await page.goto("/browse");
     await expect(page).toHaveURL(/\/browse$/);
     await expect(page.getByText("Pachinko").first()).toBeAttached();
@@ -21,7 +21,7 @@ test.describe("the open shelf, signed out", () => {
   });
 
   test("a book's page shows the book and the area, then signing in comes back to it", async ({ page }) => {
-    const watch = watchForErrors(page);
+    const watch = await watchForErrors(page);
     await page.goto(CIRCE);
     await expect(page.getByRole("heading", { level: 1, name: "Circe" })).toBeVisible();
     await expect(page.getByText("From a reader in Jungang station")).toBeVisible();

@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-const { lookupIsbn, safeCoverUrl } = await import("./lookup");
+const { lookupIsbn } = await import("./lookup");
+const { safeCoverUrl } = await import("./cover-url");
 
 const json = (body: unknown, ok = true) => ({ ok, json: async () => body }) as Response;
 
