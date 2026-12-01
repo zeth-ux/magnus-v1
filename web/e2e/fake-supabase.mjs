@@ -89,7 +89,7 @@ const RPC = {
   wished_and_available: () => rows,
   // The open shelf (signed out): what public_search_shelf / public_copy return, never owners or notes.
   public_search_shelf: () => rows.map(publicRow),
-  public_copy: () => publicCopy(rows[1]),
+  public_copy: (args) => publicCopy(rows.find((r) => r.copy_id === args?.p_copy) ?? rows[1]),
   // The landing shelf: no owners or notes for signed-out visitors.
   public_shelf: () => rows.map((r) => ({ copy_id: r.copy_id, isbn: r.isbn, title: r.title, authors: r.authors, mode: r.mode, lend_max: r.lend_max, area: r.area })),
   setting: () => 183,
@@ -169,7 +169,7 @@ const server = http.createServer((req, res) => {
       const fn = RPC[name];
       // An RPC the fake doesn't know: say so in the test log, or a page could quietly show an empty state.
       if (!fn) console.error(`[fake supabase] unhandled rpc ${name}`);
-      return send(200, fn ? fn() : null);
+      return send(200, fn ? fn(body) : null);
     }
     if (p === "/rest/v1/books") {
       const isbn = (url.searchParams.get("isbn") ?? "").replace("eq.", "");

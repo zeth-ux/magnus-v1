@@ -9,7 +9,7 @@ async function askForCode(page: Page, email: string) {
 
 test.describe("signing in", () => {
   test("a signed-out visit to a signed-in page goes to sign-in, then back to that page", async ({ page }) => {
-    const watch = watchForErrors(page);
+    const watch = await watchForErrors(page);
     await page.goto("/me");
     await expect(page).toHaveURL(/\/login\?next=%2Fme/);
 

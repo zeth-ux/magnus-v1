@@ -27,7 +27,7 @@ const shows = (page: Page, tab: (typeof TABS)[number]) =>
 test.describe("signed in", () => {
   for (const tab of TABS) {
     test(`${tab.label} opens and shows its data`, async ({ page }) => {
-      const watch = watchForErrors(page);
+      const watch = await watchForErrors(page);
       await page.goto(tab.path);
       await expect(page).toHaveURL(new RegExp(`${tab.path}$`));
       await shows(page, tab);

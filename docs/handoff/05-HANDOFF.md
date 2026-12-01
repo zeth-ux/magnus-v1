@@ -21,7 +21,7 @@ in this folder as you need them.*
 
 ## Do next, in this order (agreed with Zarith on Nov 19)
 1. ~~Light / dark mode toggle~~ **Done Dec 1** (see 02-DESIGN).
-2. **Real covers (Open Library) and licensed mood photos (Unsplash/Pexels).**
+2. ~~Real covers~~ **Done Dec 1.** Next: **licensed mood photos (Unsplash/Pexels).**
    Plan in 02-DESIGN ("PLANNED 2"). No Google Images scraping, even though Zarith
    offered: his permission can't cover others' copyright. Keep `docs/photo-credits.md`.
 3. Then, as Zarith decides: email notifications (needs his Resend key), R10–R13

@@ -83,7 +83,7 @@ export function InkPoster({ copy, delay = 0, className = "" }: { copy: ShelfCopy
         </defs>
       </svg>
       <div data-poster="" className="relative h-full w-full">
-        <PrintCover copy={copy} className="rounded-[2px]" />
+        <PrintCover copy={copy} className="rounded-[2px]" sizes="(max-width: 767px) 80vw, 480px" />
       </div>
     </div>
   );

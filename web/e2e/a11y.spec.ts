@@ -62,6 +62,8 @@ for (const scheme of ["light", "dark"] as const) {
   test.describe(`${scheme} mode`, () => {
     test.beforeEach(async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
+      // No internet in tests: book covers answer "not found", so the printed covers are what axe checks.
+      await page.route("**/_next/image**", (route) => route.fulfill({ status: 404, body: "" }));
     });
 
     for (const path of PAGES) {

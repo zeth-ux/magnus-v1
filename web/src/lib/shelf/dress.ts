@@ -10,6 +10,8 @@ export type PublicShelfRow = {
   mode: "give" | "lend";
   lend_max: keyof typeof LEND_MAX | null;
   area: string;
+  /** The cover found when the book was added, when the query returns it. */
+  cover_url?: string | null;
 };
 
 /** A small, stable hash so the same book always gets the same look. */
@@ -34,6 +36,8 @@ export function dressCopy(row: PublicShelfRow): ShelfCopy {
     slug: `copy-${row.copy_id}`,
     copyId: row.copy_id,
     sample: false,
+    isbn: row.isbn,
+    coverUrl: row.cover_url ?? null,
     title: row.title,
     author: row.authors?.join(", ") || "Unknown author",
     mode: row.mode,

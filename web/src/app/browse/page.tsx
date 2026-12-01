@@ -25,6 +25,7 @@ type SearchRow = {
   owner_id: string;
   owner_name: string;
   area: string;
+  cover_url: string | null;
 };
 
 /** What a signed-out visitor sees of a listing (public_search_shelf): no owner, no note. */

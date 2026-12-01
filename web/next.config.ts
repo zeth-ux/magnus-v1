@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { COVER_REMOTE_PATTERNS } from "./src/lib/books/cover-url";
 
 /**
  * Security headers on every response.
@@ -39,7 +40,8 @@ const FULL_CSP = [
   // next dev's React runtime uses eval; production never does, so it's allowed in dev only.
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://books.google.com https://books.googleusercontent.com https://covers.openlibrary.org",
+  // Covers come through our own image optimiser, so no third-party image hosts: a report here means a browser fetched one directly.
+  "img-src 'self' data: blob:",
   "font-src 'self' data:",
   // Book lookups run on the server (lib/books/lookup.ts), so the browser only talks to us and Supabase.
   `connect-src 'self'${SUPABASE ? ` ${SUPABASE}` : ""}`,
@@ -72,6 +74,17 @@ const nextConfig: NextConfig = {
   // BAYU_E2E), so an e2e build never replaces the real one, and the tests
   // can't run against a build that talks to the real Supabase.
   distDir: process.env.BAYU_E2E ? ".next-e2e" : ".next",
+  // Real book covers, through our own image optimiser (lib/books/covers.ts):
+  // readers' browsers never talk to Open Library or Google, and each cover is
+  // cached for 30 days. The allowed addresses live in lib/books/cover-url.ts.
+  images: {
+    remotePatterns: COVER_REMOTE_PATTERNS.map((p) => ({ ...p })),
+    minimumCacheTTL: 2_592_000,
+    qualities: [75],
+    // Only the widths covers are drawn at (fewer variants to make and cache).
+    deviceSizes: [640, 750, 828, 1080],
+    imageSizes: [96, 128, 256, 384],
+  },
   cacheComponents: true,
   // Don't advertise the framework in every response.
   poweredByHeader: false,

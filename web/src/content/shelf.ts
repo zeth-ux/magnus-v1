@@ -33,6 +33,9 @@ export type ShelfCopy = {
   sample?: boolean;
   /** For a real copy: its id, so "Join to borrow it" can lead straight to it. */
   copyId?: string;
+  /** For a real copy: its ISBN and the cover found when it was added, for the real cover (lib/books/covers.ts). */
+  isbn?: string;
+  coverUrl?: string | null;
 };
 
 export const SHELF: ShelfCopy[] = ([
