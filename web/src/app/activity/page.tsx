@@ -294,6 +294,12 @@ function Item({
             view={extension}
           />
         ) : null}
+        {row.status === "on_loan" && row.mode === "lend" && row.return_by ? (
+          // After more time, adding it again moves the date in the calendar too.
+          <a href={`/activity/calendar?request=${row.id}&what=due`} className="self-start text-[15px] font-semibold underline underline-offset-4">
+            Add the due date to my calendar<span className="sr-only"> ({title})</span>
+          </a>
+        ) : null}
         {after ?? (
           // Rows with a rating card already link to the report page from there.
           <Link href={`/report?request=${row.id}`} className="self-start text-[15px] text-ink/80 underline underline-offset-4">

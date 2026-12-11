@@ -126,7 +126,7 @@ export function MeetupCard({
       )}
 
       {meetup && !editing ? (
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {theirs && meetup.status === "proposed" && !meetup.expired ? (
             <form action={agree}>
               <input type="hidden" name="meetup" value={meetup.id} />
@@ -149,7 +149,16 @@ export function MeetupCard({
           >
             {changeLabel}
           </button>
+          {meetup.status === "agreed" && !meetup.expired ? (
+            // A plain link (not next/link): it opens a calendar file, nothing to prefetch.
+            <a href={`/activity/calendar?request=${request}&what=meetup`} className="h-11 content-center px-1 text-[15px] font-semibold underline underline-offset-4">
+              Add to calendar<span className="sr-only"> (meet-up for {title})</span>
+            </a>
+          ) : null}
         </div>
+      ) : null}
+      {meetup?.status === "agreed" && !meetup.expired && !editing ? (
+        <p className="text-[14px] text-muted">Changed the plan? Add it again and your calendar updates.</p>
       ) : null}
 
       {showForm ? (
