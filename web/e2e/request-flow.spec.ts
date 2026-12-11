@@ -176,6 +176,20 @@ test("a lend, start to finish: ask, meet up, hand over, more time, give it back,
   await expect(loan.getByText("Agreed by both of you.")).toBeVisible();
   await expect(loan.getByText(/^Ansan station, exit 3 · /)).toBeVisible();
 
+  // The agreed meet-up goes into my calendar: a calendar file, at the place, with a reminder.
+  const meetupLink = loan.getByRole("link", { name: "Add to calendar (meet-up for Pachinko)" });
+  const meetupIcs = await page.request.get((await meetupLink.getAttribute("href")) ?? "");
+  expect(meetupIcs.headers()["content-type"]).toBe("text/calendar; charset=utf-8");
+  expect(meetupIcs.headers()["cache-control"]).toBe("private, no-store");
+  // Opened, not downloaded: phones offer "Add to Calendar" for it.
+  expect(meetupIcs.headers()["content-disposition"]).toMatch(/^inline; /);
+  const meetupText = await meetupIcs.text();
+  expect(meetupText).toContain("LOCATION:Ansan station\\, exit 3");
+  expect(meetupText).toContain("SUMMARY:Bayu: meet Sofea to pick up Pachinko");
+  expect(meetupText).toContain(`UID:${id}-handover@bayu`);
+  expect(meetupText).toMatch(/\r\nSEQUENCE:\d{10}\r\n/);
+  await expect(loan.getByText("Changed the plan? Add it again and your calendar updates.")).toBeVisible();
+
   // The handover: both tap. Only then is it on loan.
   await loan.getByRole("button", { name: "I've got the book: Pachinko" }).click();
   await expect(loan.getByRole("button", { name: "I've got the book: Pachinko" })).toHaveCount(0);
@@ -184,6 +198,10 @@ test("a lend, start to finish: ask, meet up, hand over, more time, give it back,
   await as("other", "confirm_handover", { p_request: id });
   await page.reload();
   await expect(loan.getByRole("button", { name: "I returned it: Pachinko" })).toBeVisible();
+  const dueIcs = await (await page.request.get(`/activity/calendar?request=${id}&what=due`)).text();
+  expect(dueIcs).toContain(`DTSTART;VALUE=DATE:${due.replace(/-/g, "")}`);
+  expect(dueIcs).toContain("SUMMARY:Bayu: return Pachinko to Sofea");
+  await expect(loan.getByRole("link", { name: "Add the due date to my calendar (Pachinko)" })).toBeVisible();
 
   // More time: ask for a week longer; Sofea agrees; the due date moves.
   await loan.getByRole("button", { name: /^Ask for more time/ }).click();
@@ -196,6 +214,11 @@ test("a lend, start to finish: ask, meet up, hand over, more time, give it back,
   await page.reload();
   await expect(loan.getByText(/^Sofea agreed: it's now due /)).toBeVisible();
   expect((await held()).requests.find((r) => r.id === id)?.return_by).toBe(later);
+  // Added again, the due date has moved, with a higher SEQUENCE so calendars take it as an update.
+  const sequence = (ics: string) => Number(/SEQUENCE:(\d+)/.exec(ics)?.[1]);
+  const movedIcs = await (await page.request.get(`/activity/calendar?request=${id}&what=due`)).text();
+  expect(movedIcs).toContain(`DTSTART;VALUE=DATE:${later.replace(/-/g, "")}`);
+  expect(sequence(movedIcs)).toBeGreaterThan(sequence(dueIcs));
 
   // Giving it back: both confirm; it moves to Earlier, where the handover can be rated.
   await loan.getByRole("button", { name: "I returned it: Pachinko" }).click();
@@ -209,5 +232,17 @@ test("a lend, start to finish: ask, meet up, hand over, more time, give it back,
   await expect(done.getByText("Thanks, saved.")).toBeVisible();
   await expect(rating.getByRole("button", { name: /Went well/ })).toHaveAttribute("aria-pressed", "true");
   await watch.expectClean();
+});
+
+test("calendar files only for what exists, and only for the two readers", async ({ page }) => {
+  // Not a loan (Normal People is a give): no due date. A bad link: refused.
+  const give = "a0000003-0000-4000-8000-000000000000";
+  expect((await page.request.get(`/activity/calendar?request=${give}&what=due`)).status()).toBe(404);
+  // Its meet-up was suggested, not agreed: nothing to add yet.
+  expect((await page.request.get(`/activity/calendar?request=${give}&what=meetup`)).status()).toBe(404);
+  expect((await page.request.get(`/activity/calendar?request=${give}&what=everything`)).status()).toBe(400);
+  expect((await page.request.get(`/activity/calendar?request=not-an-id&what=due`)).status()).toBe(400);
+  // Someone else's request (the fake answers as if Row Level Security hid it).
+  expect((await page.request.get(`/activity/calendar?request=f0000000-0000-4000-8000-000000000000&what=due`)).status()).toBe(404);
 });
 

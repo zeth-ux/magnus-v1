@@ -4,6 +4,22 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 
 ---
 
+## 2026-12-12: Add to calendar
+
+**Done**
+- An agreed meet-up shows **"Add to calendar"**, and a book on loan shows **"Add the due date to my calendar"** (both readers). Each opens a calendar file (.ics): the meet-up is an hour at the agreed place with a reminder an hour before; the due date is a whole day with a reminder at 9 am the day before. The reminder's words name nobody ("Bayu meet-up in 1 hour"), since they show on a lock screen.
+- Calendars don't follow changes by themselves, so the card says "Changed the plan? Add it again and your calendar updates", and the event says to check Activity before going. Each file carries a stable UID per request and step and a SEQUENCE that only grows (the suggestion's creation time; the due day number), so a re-added file should update the event rather than duplicate it. Should: not yet tried in real calendar apps.
+- Served inline (not as a download): iPhones and the installed app offer "Add to Calendar" for an opened calendar file, and an error or a sign-in redirect shows as a page instead of a strange file. Apple and Samsung Calendar should open it directly; Google Calendar on Android may need Import, and uses its own default reminder.
+- `GET /activity/calendar?request=…&what=meetup|due` (`app/activity/calendar/route.ts`) reads with the reader's own session, so Row Level Security decides; it also checks the reader is in the request (404 otherwise), refuses bad links (400), never caches (`private, no-store`), and only offers an agreed meet-up that hasn't passed, for the step the request is at.
+- `lib/activity/calendar.ts` builds the file by hand (RFC 5545): text escaping that also turns a lone CR into an escaped line break and drops other control characters (places and names come from other readers, and many parsers break lines at any CR), 75-octet folding by UTF-8 bytes, CRLF. Unit-tested to the byte; the browser test opens both files in the lend flow, checks the due date moves after more time with a higher SEQUENCE, and the 400/404 cases.
+- **Steve's review:** blocked once (a lone CR in a place or display name could inject lines into the other reader's file); fixed and tested. His should-fix items (inline, SEQUENCE, "add it again" hints, honest wording about Google) and nits (no past meet-ups, neutral reminder text, fold-edge tests) are in.
+
+**Next**
+- [ ] Zarith: once a meet-up is agreed, tap "Add to calendar" on your phone and say which calendar app took it.
+- [ ] Maybe: an "Open in Google Calendar" link for Android readers, if Google needs Import.
+
+---
+
 ## 2026-12-12: One-tap meet-up places and times
 
 **Done**

@@ -118,6 +118,7 @@ const startingMeetups = () => [
     meet_at: new Date(Date.now() + 9 * 86_400_000).toISOString(),
     note: null,
     status: "proposed",
+    created_at: "2026-11-05T10:00:00Z",
   },
 ];
 let requests = startingRequests();
@@ -162,6 +163,9 @@ function matches(row, params) {
       if (!value.slice(4, -1).split(",").includes(String(field))) return false;
     } else if (value.startsWith("not.in.(")) {
       if (value.slice(8, -1).split(",").includes(String(field))) return false;
+    } else if (value.startsWith("gt.")) {
+      // Timestamps compare as ISO strings (the app and the fake both write toISOString()).
+      if (!(String(field) > value.slice(3))) return false;
     } else {
       // An operator this fake doesn't know: say so, or a page could quietly show the wrong rows.
       console.error(`[fake supabase] unhandled filter ${key}=${value}`);
@@ -236,7 +240,7 @@ const RPC = {
     if (meetups.filter((m) => m.request_id === p_request).length >= 20) throw new BayuError("that is a lot of suggestions: agree one of them, or talk it through");
     for (const m of meetups) if (m.request_id === p_request && ["proposed", "agreed"].includes(m.status)) m.status = "replaced";
     const id = newId("d");
-    meetups.push({ id, request_id: p_request, purpose: r.status === "accepted" ? "handover" : "return", proposed_by: me, place, meet_at: new Date(p_at).toISOString(), note: (p_note ?? "").trim() || null, status: "proposed" });
+    meetups.push({ id, request_id: p_request, purpose: r.status === "accepted" ? "handover" : "return", proposed_by: me, place, meet_at: new Date(p_at).toISOString(), note: (p_note ?? "").trim() || null, status: "proposed", created_at: new Date().toISOString() });
     return id;
   },
   agree_meetup: ({ p_meetup }, me = ME) => {
