@@ -26,4 +26,13 @@ test.describe("landing page", () => {
     await page.getByRole("button", { name: "Previous book" }).click();
     await expect(announced).toHaveText(first);
   });
+
+  test("its link preview carries the whole Bayu card", async ({ request }) => {
+    const html = await (await request.get("/", { headers: { "user-agent": "WhatsApp/2.23.20.0 A" } })).text();
+    const head = html.slice(0, html.indexOf("</head>"));
+    for (const tag of ['property="og:site_name" content="Bayu"', 'property="og:type" content="website"', 'property="og:locale" content="en_GB"', 'property="og:title"', 'property="og:image"']) {
+      expect(head).toContain(tag);
+    }
+  });
 });
+

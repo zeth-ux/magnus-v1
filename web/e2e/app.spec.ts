@@ -90,4 +90,27 @@ test.describe("signed in", () => {
     await expect(tomorrow).toHaveAttribute("aria-pressed", "true");
     await watch.expectClean();
   });
+
+  test("sharing a book signed in sends no owner name, no note, and only a public area", async ({ page }) => {
+    const watch = await watchForErrors(page);
+    await page.addInitScript(() => {
+      (window as unknown as { shared: unknown[] }).shared = [];
+      navigator.share = async (data?: ShareData) => {
+        (window as unknown as { shared: unknown[] }).shared.push(data);
+      };
+    });
+    // The Remains of the Day: Aina's, with a note, in an area that isn't on the public list.
+    await page.goto("/browse/00000000-0000-4000-8000-000000000000");
+    await expect(page.getByText(/From Aina/)).toBeVisible();
+    await page.getByRole("button", { name: "Share this book" }).click();
+    const shared = await page.evaluate(() => (window as unknown as { shared: ShareData[] }).shared);
+    expect(shared).toHaveLength(1);
+    const all = JSON.stringify(shared[0]);
+    expect(all).not.toContain("Aina");
+    expect(all).not.toContain("4 bus");
+    expect(all).not.toContain("Near Hanyang ERICA");
+    expect(shared[0].text).toContain("giving it away, in Ansan.");
+    await watch.expectClean();
+  });
 });
+

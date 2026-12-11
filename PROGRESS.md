@@ -4,6 +4,21 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 
 ---
 
+## 2026-12-12: Share a book, with a proper link preview
+
+**Done**
+- **"Share this book"** on a book's page (signed in or out, while it's available): the phone's share sheet (WhatsApp, KakaoTalk…), or, without one, the link is copied ("Link copied. Paste it in a chat."), or shown to copy by hand (in-app browsers often refuse the clipboard). It shares only what the open shelf shows anyone: the title, give or lend, the public area (`publicArea()`, the same rule as the database's `public_area()`; a unit test checks the two lists match), and the page's link without its query. Never the owner or the note (tested signed in, where both are on the page). Closing the share sheet isn't an error; a second tap while it's open is ignored.
+- **Link previews:** a book page has its own title and description ("Pachinko · Bayu", "To lend, in Sangnok-su. On Bayu, readers in Ansan give and lend English books.") from `public_copy` (no owner, no note; asked once per request, shared with the signed-out page), a canonical link, and the Bayu card with its picture. Preview bots get it in the `<head>`: WhatsApp is in Next's list, and KakaoTalk and LINE send `facebookexternalhit`, which is too (tested with their user agents). A failed lookup falls back to a plain title and is logged.
+- **Fixed on the way:** a page that sets its own `openGraph` replaces the layout's whole object (Next merges one level deep), so the landing's preview had lost the site name, type and locale. Shared fields now live in `lib/site/share-card.ts` and are spread in; the landing and book pages are tested for the full card.
+- Checked at phone width.
+- **Steve's review:** blocked once (book previews would have lost the Bayu picture); fixed and tested. His should-fix items (public area in shared text, a signed-in privacy test, no extra bot rules (Next's list already covers KakaoTalk, LINE, Telegram), logging the lookup error) and nits are in.
+
+**Next**
+- [ ] Zarith: share a book into WhatsApp and KakaoTalk on your phone and look at the preview, and press Share inside KakaoTalk's in-app browser (CI can't cover it).
+- [ ] The fake's `public_copy` returns raw areas (not `public_area`'s); fine for tests, but it doesn't mirror the database there.
+
+---
+
 ## 2026-12-12: Add to calendar
 
 **Done**

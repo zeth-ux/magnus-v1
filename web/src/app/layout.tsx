@@ -6,6 +6,7 @@ import "./globals.css";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { ThemeSync } from "@/components/theme/theme-sync";
 import { SITE_URL } from "@/lib/site/url";
+import { SHARE_CARD } from "@/lib/site/share-card";
 import { PAPER_THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
 
 export const metadata: Metadata = {
@@ -19,11 +20,9 @@ export const metadata: Metadata = {
     "Give and lend English books with readers near you in Ansan. Credits keep every swap fair.",
   applicationName: "Bayu",
   openGraph: {
-    type: "website",
-    siteName: "Bayu",
+    ...SHARE_CARD,
     title: "Bayu: books that breeze through",
     description: "Give and lend English books with readers near you in Ansan. Credits keep every swap fair.",
-    locale: "en_GB",
   },
   twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "Bayu", statusBarStyle: "default" },
