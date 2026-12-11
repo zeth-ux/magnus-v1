@@ -123,8 +123,9 @@ build time. Zarith's local values live in `web/.env.local`: **don't read it**.
   error or crash screen fails a test. The fake logs `[fake supabase] unhandled …`
   for calls it doesn't know: add them.
 - **Request flow** (`e2e/request-flow.spec.ts`, its own project, serial, runs after all others): the fake keeps
-  requests as state (`request_copy`, `respond_request`, `cancel_request`, with the real
-  functions' messages; `POST /__reset` restores them) and filters `requests` queries
+  requests, meet-ups, "more time" asks and ratings as state (every function the lend
+  flow uses, with the real functions' checks and messages; `POST /__reset` restores them,
+  `POST /__as` plays the other reader, `GET /__state` shows what it holds) and filters `requests` queries
   (eq / in / not.in) like PostgREST. Add new request functions there when the app uses them.
 - e2e builds go to `.next-e2e` (`BAYU_E2E=1` → `distDir`), never over `.next`.
 - **`npm run dev:fake`**: dev server on :3100 against the fake. Build UI without email.

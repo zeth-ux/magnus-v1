@@ -4,6 +4,21 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 
 ---
 
+## 2026-12-11: The whole lend, clicked through in a browser
+
+**Done**
+- `e2e/request-flow.spec.ts` now also follows one lend from start to finish, as the borrower: ask to borrow Pachinko for two weeks → the owner accepts → suggest a meet-up → she suggests another → "Sounds good" → both tap the handover (it's on loan only once both have) → ask for a week more → she agrees and the due date moves → both confirm the return → it moves to "Earlier" → rate the handover ("Went well", saved). The owner's side is played through the fake (`POST /__as`), through the same functions.
+- **Fake Supabase:** meet-ups, "more time" asks and ratings are now state too, with the real functions' checks and messages (`propose_meetup`, `agree_meetup`, `confirm_handover`, `confirm_return`, `ask_extension`, `answer_extension`, `rate_handover`), filtered like PostgREST; `GET /__state` shows what it holds. Not mirrored (tested against Postgres instead): credits and limits, copy status at request time.
+- **Fixed a time bomb in the fake:** the sample meet-up was dated 2026-12-20, so from that day the Activity test ("Jungang station, exit 2") would have failed with "That time has passed". It's now always nine days ahead.
+- Sample requests carry their copy's own lend limit and loan status (they all said "4 weeks" and "available").
+- **Steve's review:** no blocking items. Fixed so the fake can't do what Postgres can't: open asks close on the *first* return tap (like the `requests_close_open_extensions` trigger), 2-month lends are 61 days (as in `lend.ts` and `lend_max_days`), and a refused handover no longer keeps half its changes (Postgres rolls back). Also: dates worked out once per test, no `!`, the handover tap checked where it happens, due dates printed as "25 Dec" like `to_char`, missing null and note checks, a give moves the copy to its reader (and `/__reset` puts it back).
+- 219 unit tests, 83 browser tests; no unhandled fake calls.
+
+**Next**
+- [ ] The owner's side of a lend in the browser (needs a lend copy of mine in the fake), and "Report not returned".
+
+---
+
 ## 2026-12-01: Request flow browser test (and the bug it found)
 
 **Done**
@@ -17,7 +32,7 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 - Not covered now: an incoming *lend* on Activity (Hafiz's request became a give, as the copy is one), so axe no longer sees the owner's "wants to borrow it until…" line. Add one on a copy the flow doesn't touch if that line changes.
 
 **Next**
-- [ ] The rest of the lifecycle in the browser (meet-up → handover → return) once it matters: add `agree_meetup`, `confirm_handover`, `confirm_return` to the fake.
+- [x] The rest of the lifecycle in the browser: done 2026-12-11 (entry above).
 
 ---
 

@@ -26,7 +26,7 @@ in this folder as you need them.*
    `docs/photo-credits.md`). No Google Images scraping, even though Zarith
    offered: his permission can't cover others' copyright. His own photos can
    replace them later.
-3. ~~A smoke test for the request flow~~ **Done Dec 1** (`e2e/request-flow.spec.ts`).
+3. ~~A smoke test for the request flow~~ **Done Dec 1**, and the whole lend (meet-up → handover → more time → return → rating) **Dec 11** (`e2e/request-flow.spec.ts`).
    Then, as Zarith decides: email notifications (needs his Resend key), R10–R13
    (needs his yes), scheduled jobs.
 
