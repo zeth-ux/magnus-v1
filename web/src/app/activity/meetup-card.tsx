@@ -4,6 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import { agreeMeetup, proposeMeetup, type MeetupState } from "./meetup-actions";
 import { useAnnounce } from "./announcer";
 import { inputClass } from "@/components/app/field";
+import type { QuickTime } from "@/lib/activity/meetup-time";
 
 /** A live meet-up card. `when` is formatted on the server (no Intl differences between server and phone). */
 export type Meetup = {
@@ -16,8 +17,33 @@ export type Meetup = {
   status: "proposed" | "agreed";
 };
 
-/** Places pilot readers already use; any other place can be typed. */
+/** Public places pilot readers already use, offered as one-tap choices; any other place can be typed. */
 const PLACES = ["Hanyang Univ. at Ansan station", "Jungang station", "Gojan station", "Ansan station", "ERICA library entrance", "Sa-dong café street"];
+const PLACE_OPTIONS = PLACES.map((p) => ({ label: p, value: p }));
+
+/**
+ * One-tap choices under a field: toggle buttons, pressed when the field holds
+ * that value. Tapping fills the field; tapping the pressed one clears it.
+ * Focus stays on the chip (moving it to the field would open the phone's keyboard).
+ */
+function Choices({ label, options, value, onPick }: { label: string; options: { label: string; value: string }[]; value: string; onPick: (value: string) => void }) {
+  if (options.length === 0) return null;
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={value === o.value}
+          onClick={() => onPick(value === o.value ? "" : o.value)}
+          className={`min-h-11 rounded-[2px] border px-3 text-[14px] leading-tight ${value === o.value ? "border-cobalt-fill bg-cobalt-fill text-white" : "border-ink/40 text-ink"}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /**
  * Where and when to meet, for one request. Shows the live suggestion and lets
@@ -34,6 +60,7 @@ export function MeetupCard({
   purpose,
   minAt,
   maxAt,
+  times,
 }: {
   request: string;
   meetup: Meetup | null;
@@ -44,6 +71,8 @@ export function MeetupCard({
   /** Earliest and latest pickable times, worked out on the server (no clock reads while rendering). */
   minAt: string;
   maxAt: string;
+  /** One-tap times (quickTimes), worked out with the bounds. */
+  times: QuickTime[];
 }) {
   const announce = useAnnounce();
   const [editing, setEditing] = useState(false);
@@ -60,6 +89,11 @@ export function MeetupCard({
   }, { status: "idle" });
 
   const values = proposeState.status === "error" ? proposeState.values : undefined;
+  // Place and time are controlled, so the one-tap choices can fill them and show which is picked.
+  // They keep what the reader entered after a refused suggestion (`values` now only refills the note),
+  // and a draft survives "Keep the current one" and reopening; a new card (keyed by id) starts empty.
+  const [place, setPlace] = useState("");
+  const [at, setAt] = useState("");
   const showForm = editing || !meetup;
   const theirs = meetup && meetup.proposed_by !== me;
   const changeLabel = meetup?.status === "agreed" ? "Change it" : "Suggest another";
@@ -128,21 +162,17 @@ export function MeetupCard({
             <input
               id={`place-${request}`}
               name="place"
-              list={`places-${request}`}
               required
               maxLength={80}
               // Opening the form replaces the button that had focus: continue here.
               autoFocus={editing}
-              defaultValue={values?.place ?? ""}
+              value={place}
+              onChange={(e) => setPlace(e.target.value)}
               placeholder="A café or station"
               aria-describedby={error ? `meetup-error-${request}` : undefined}
               className={inputClass}
             />
-            <datalist id={`places-${request}`}>
-              {PLACES.map((p) => (
-                <option key={p} value={p} />
-              ))}
-            </datalist>
+            <Choices label={`Public places (${title})`} options={PLACE_OPTIONS} value={place} onPick={setPlace} />
           </div>
           <div className="flex flex-col gap-2">
             <label htmlFor={`at-${request}`} className="text-[15px] font-semibold">
@@ -155,9 +185,11 @@ export function MeetupCard({
               required
               min={minAt}
               max={maxAt}
-              defaultValue={values?.at ?? ""}
+              value={at}
+              onChange={(e) => setAt(e.target.value)}
               className={inputClass}
             />
+            <Choices label={`Common times (${title})`} options={times} value={at} onPick={setAt} />
           </div>
           <div className="flex flex-col gap-2">
             <label htmlFor={`note-${request}`} className="text-[15px] font-semibold">

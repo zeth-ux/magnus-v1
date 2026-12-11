@@ -4,6 +4,20 @@ Newest entries at the top. Each entry: what was done, decisions made, what's nex
 
 ---
 
+## 2026-12-12: One-tap meet-up places and times
+
+**Done**
+- The meet-up form has one-tap choices under each field: public places pilot readers use (Hanyang Univ. at Ansan station, Jungang, Gojan, Ansan station, ERICA library entrance, Sa-dong café street) and common times (tomorrow at 6 pm, the coming Saturday and Sunday at 2 pm). One tap fills the field, the chosen one shows as pressed, tapping it again clears it, and typing still works. Phones' date-time pickers are fiddly, and safe public places should be the easy choice (the roadmap's "meet-up spot suggestions"). The chips are 44 px tall (the design's tap-target floor).
+- `quickTimes(today, minAt, maxAt)` (`lib/activity/meetup-time.ts`) starts from Seoul's date and keeps only times inside the picker's own bounds, so it never offers a time the picker or the database would refuse; tested midweek, at weekends, late at night, across month and year ends. Worked out once per page on the server. The choices are named after their book ("Public places (Normal People)") because more than one card can be open.
+- Place and time are now controlled fields: a refused suggestion keeps them (tested), and a draft survives "Keep the current one" and reopening (on purpose).
+- Replaces the old datalist (hard to find on phones). Checked at phone width in light and dark.
+- **Steve's review:** no blocking items; his should-fix items (44 px targets, today's date instead of guessing it, real toggles, an error-path test) and nits are in.
+
+**Next**
+- [ ] Swap the place list for the pilot's real favourite spots once Zarith's friends name them.
+
+---
+
 ## 2026-12-11: The whole lend, clicked through in a browser
 
 **Done**
