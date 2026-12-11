@@ -17,6 +17,14 @@ export const AREAS = [
   "Other part of Ansan",
 ] as const;
 
+/**
+ * An area as the public may see it: one of the known areas, else just "Ansan".
+ * The database accepts any short text, so this matches public_area() in
+ * supabase/migrations/20261119000100_public_browse.sql for anything that leaves
+ * the app (a shared link's text, say).
+ */
+export const publicArea = (area: string | null | undefined): string => ((AREAS as readonly string[]).includes(area ?? "") ? (area as string) : "Ansan");
+
 export const LEND_MAX = { "2_weeks": "2 weeks", "4_weeks": "4 weeks", "2_months": "2 months", flexible: "Flexible" } as const;
 export const CONDITIONS = { like_new: "Like new", good: "Good", worn: "Well read" } as const;
 
@@ -55,6 +63,7 @@ export type CopyInput = {
   isbn: string;
   title: string;
   authors: string[];
+
   mode: "give" | "lend";
   lendMax: keyof typeof LEND_MAX | null;
   condition: keyof typeof CONDITIONS;

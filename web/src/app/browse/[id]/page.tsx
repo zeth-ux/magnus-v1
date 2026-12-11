@@ -1,22 +1,58 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AppShell, APP_VIEWPORT } from "@/components/app/app-shell";
 import { InkPoster } from "@/components/turning-shelf/ink-poster";
 import { Rise } from "@/components/motion/rise";
 import { getSessionUser, type ServerClient } from "@/lib/supabase/user";
 import { dressCopy } from "@/lib/shelf/dress";
-import { CONDITIONS } from "@/lib/books/validate";
+import { CONDITIONS, publicArea } from "@/lib/books/validate";
+import { SHARE_CARD, SHARE_IMAGE } from "@/lib/site/share-card";
 import { RequestForm, type AskedStatus } from "./request-form";
 import { WishButton } from "../../wishlist/wish-button";
+import { ShareBook } from "./share-book";
 import { seoulDate } from "@/lib/dates";
 import { lendDays, type LendMax } from "@/lib/books/lend";
 
-export const metadata: Metadata = { title: "A book on the shelf" };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * One book as the open shelf shows it (public_copy: no owner, no note), asked
+ * once per request: the link preview and the signed-out page share it.
+ */
+const getPublicCopy = cache(async (supabase: ServerClient, id: string) => supabase.rpc("public_copy", { p_copy: id }).maybeSingle<PublicCopyRow>());
+
+/**
+ * The link preview (WhatsApp, KakaoTalk…): the book's title and what the open
+ * shelf says about it, with the site's share picture. The page itself streams
+ * personal content, so this resolves at request time; link-preview bots
+ * (Next's list: WhatsApp, and facebookexternalhit, which KakaoTalk and LINE
+ * also send) get it in the <head>.
+ */
+export async function generateMetadata({ params }: PageProps<"/browse/[id]">): Promise<Metadata> {
+  const fallback: Metadata = { title: "A book on the shelf" };
+  const { id } = await params;
+  if (!UUID.test(id)) return fallback;
+  const { supabase } = await getSessionUser();
+  if (!supabase) return fallback;
+  const { data, error } = await getPublicCopy(supabase, id);
+  // A failed lookup gets the plain title (chat apps cache previews, so say why in the logs).
+  if (error) console.error(`[metadata] public_copy ${id} failed (${error.code})`);
+  if (!data) return fallback;
+  const description = `${data.mode === "give" ? "To give away" : "To lend"}, in ${data.area}. On Bayu, readers in Ansan give and lend English books.`;
+  return {
+    title: data.title,
+    description,
+    alternates: { canonical: `/browse/${id}` },
+    // Its own openGraph replaces the layout's whole object: bring the card and the picture along.
+    openGraph: { ...SHARE_CARD, title: `${data.title} · Bayu`, description, url: `/browse/${id}`, images: [SHARE_IMAGE] },
+    twitter: { card: "summary_large_image", images: [SHARE_IMAGE.url] },
+  };
+}
+
 export const viewport: Viewport = APP_VIEWPORT;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type CopyRow = {
   id: string;
@@ -176,6 +212,7 @@ async function CopyDetail({ params }: Pick<PageProps<"/browse/[id]">, "params">)
             <p className="text-[16px] text-ink/80">This book isn&apos;t available right now.</p>
           )}
           {!isMine ? <WishButton isbn={copy.isbn} title={copy.books.title} wished={Boolean(myWish)} /> : null}
+          {copy.status === "available" ? <ShareBook title={copy.books.title} mode={copy.mode} area={publicArea(copy.profiles.area)} /> : null}
         </div>
       </Rise>
     </div>
@@ -201,7 +238,7 @@ type PublicCopyRow = {
  * note; those are for signed-in readers.
  */
 async function PublicCopy({ id, supabase }: { id: string; supabase: ServerClient }) {
-  const { data, error } = await supabase.rpc("public_copy", { p_copy: id }).maybeSingle<PublicCopyRow>();
+  const { data, error } = await getPublicCopy(supabase, id);
   if (error) throw new Error(`copy ${id} could not be loaded (${error.code})`);
   if (!data) notFound();
 
@@ -248,6 +285,7 @@ async function PublicCopy({ id, supabase }: { id: string; supabase: ServerClient
           <p className="text-[15px] leading-relaxed text-muted">
             No password: we email you a code, then bring you back here. Signed-in readers also see who has the book and the note that travels with it.
           </p>
+          <ShareBook title={data.title} mode={data.mode} area={data.area} />
         </div>
       </Rise>
     </div>

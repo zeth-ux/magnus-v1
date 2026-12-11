@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizePhone, parseCopy, parseProfile } from "./validate";
+import { AREAS, normalizePhone, parseCopy, parseProfile, publicArea } from "./validate";
 
 const form = (o: Record<string, string>) => {
   const f = new FormData();
@@ -68,3 +68,21 @@ describe("copy validation", () => {
     expect(r).toMatchObject({ ok: true, value: { note: "Loved it.\nPass it on!" } });
   });
 });
+
+describe("publicArea (what may leave the app)", () => {
+  it("keeps a known area and turns anything else into Ansan, like public_area() in the database", () => {
+    for (const area of AREAS) expect(publicArea(area)).toBe(area);
+    expect(publicArea("Flat 3, 12 Some-ro")).toBe("Ansan");
+    expect(publicArea("")).toBe("Ansan");
+    expect(publicArea(null)).toBe("Ansan");
+    expect(publicArea(undefined)).toBe("Ansan");
+  });
+
+  it("knows the same areas as the database's public_area()", async () => {
+    const { readFileSync } = await import("node:fs");
+    const sql = readFileSync(new URL("../../../../supabase/migrations/20261119000100_public_browse.sql", import.meta.url), "utf8");
+    const list = /when p_area = any \(array\[([^\]]+)\]\)/.exec(sql)?.[1] ?? "";
+    expect([...list.matchAll(/'([^']+)'/g)].map((m) => m[1])).toEqual([...AREAS]);
+  });
+});
+
