@@ -50,4 +50,44 @@ test.describe("signed in", () => {
     // The fake Supabase says 2 (my_waiting_count); this is what a screen reader hears.
     await expect(tabLink(page, TABS[3])).toHaveAccessibleName(/2 waiting for you/);
   });
+
+  test("a meet-up can be filled with one tap: a public place and a common time", async ({ page }) => {
+    const watch = await watchForErrors(page);
+    await page.goto("/activity");
+    // The accepted give (Normal People) has Danial's suggestion; open "Suggest another" (nothing is sent).
+    await page.getByRole("button", { name: "Suggest another: Normal People" }).click();
+    const card = page.getByRole("listitem").filter({ hasText: "Normal People" });
+    const where = card.getByLabel("Where");
+    const when = card.getByLabel("When (Korea time)");
+
+    // Each card's choices are named after its book (more than one card can be open).
+    const places = page.getByRole("group", { name: "Public places (Normal People)" });
+    const ansan = places.getByRole("button", { name: "Ansan station", exact: true });
+    await ansan.click();
+    await expect(where).toHaveValue("Ansan station");
+    await expect(ansan).toHaveAttribute("aria-pressed", "true");
+
+    const times = page.getByRole("group", { name: "Common times (Normal People)" });
+    const tomorrow = times.getByRole("button", { name: "Tomorrow, 6 pm" });
+    await tomorrow.click();
+    await expect(when).toHaveValue(/T18:00$/);
+    await expect(tomorrow).toHaveAttribute("aria-pressed", "true");
+    // Tapping the pressed one again clears it.
+    await tomorrow.click();
+    await expect(when).toHaveValue("");
+    await expect(tomorrow).toHaveAttribute("aria-pressed", "false");
+    await tomorrow.click();
+    // Typing still works, and the choice lets go.
+    await where.fill("Gojan station, exit 1");
+    await expect(ansan).toHaveAttribute("aria-pressed", "false");
+
+    // A refused suggestion (too short a place: the server says so, nothing is sent on) keeps both fields.
+    await where.fill("A");
+    await card.getByRole("button", { name: "Suggest this" }).click();
+    await expect(card.getByRole("alert")).toHaveText(/2 to 80 characters/);
+    await expect(where).toHaveValue("A");
+    await expect(when).toHaveValue(/T18:00$/);
+    await expect(tomorrow).toHaveAttribute("aria-pressed", "true");
+    await watch.expectClean();
+  });
 });

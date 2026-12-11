@@ -12,7 +12,7 @@ import { MeetupCard, type Meetup } from "./meetup-card";
 import { ExtensionCard } from "./extension-card";
 import { canExtend, extensionView, type Ask, type ExtensionView } from "@/lib/activity/extension";
 import { lendDays } from "@/lib/books/lend";
-import { formatSeoul, isPast, seoulPickerMax, seoulPickerMin } from "@/lib/activity/meetup-time";
+import { formatSeoul, isPast, seoulPickerMax, seoulPickerMin, quickTimes, type QuickTime } from "@/lib/activity/meetup-time";
 import { requestStages, whoseTurn, type Stage, ownerLine, ownerOps, requesterLine, requesterOps, seoulToday, STATUS_WORDS, type Row } from "@/lib/activity/steps";
 
 export const metadata: Metadata = { title: "Activity" };
@@ -104,6 +104,8 @@ async function Requests() {
   const today = seoulToday();
   const minAt = seoulPickerMin();
   const maxAt = seoulPickerMax();
+  // One-tap meet-up times, the same for every card on the page.
+  const times = quickTimes(today, minAt, maxAt);
   const incoming = openRows.filter((r) => r.owner_id === user.id);
   const outgoing = openRows.filter((r) => r.requester_id === user.id);
   const moreTime = (r: Row, other: string): ExtensionView | "unavailable" =>
@@ -146,7 +148,7 @@ async function Requests() {
             line={ownerLine(r, { today, copyBusy: busy.has(r.copy?.id) })}
             ops={ownerOps(r, { today, copyBusy: busy.has(r.copy?.id) })}
             copyBusy={busy.has(r.copy?.id)}
-            meetup={{ me: user.id, card: meetups.get(r.id) ?? null, minAt, maxAt, unavailable: Boolean(meetupError) }}
+            meetup={{ me: user.id, card: meetups.get(r.id) ?? null, minAt, maxAt, times, unavailable: Boolean(meetupError) }}
             extension={moreTime(r, r.requester?.display_name ?? "the reader")}
           />
         ))}
@@ -156,7 +158,7 @@ async function Requests() {
         empty={<EmptyState action={{ href: "/browse", label: "Browse the shelf" }}>You haven&apos;t asked for any books yet. Pick a book someone is giving or lending, and your request shows up here.</EmptyState>}
       >
         {outgoing.map((r) => (
-          <Item key={r.id} row={r} who={r.owner?.display_name ?? "A reader"} line={requesterLine(r, today)} ops={requesterOps(r, today)} meetup={{ me: user.id, card: meetups.get(r.id) ?? null, minAt, maxAt, unavailable: Boolean(meetupError) }} extension={moreTime(r, r.owner?.display_name ?? "the owner")} />
+          <Item key={r.id} row={r} who={r.owner?.display_name ?? "A reader"} line={requesterLine(r, today)} ops={requesterOps(r, today)} meetup={{ me: user.id, card: meetups.get(r.id) ?? null, minAt, maxAt, times, unavailable: Boolean(meetupError) }} extension={moreTime(r, r.owner?.display_name ?? "the owner")} />
         ))}
       </Section>
       {pastRows.length > 0 ? (
@@ -216,7 +218,7 @@ function Item({
   who: string;
   line: string;
   ops: Op[];
-  meetup?: { me: string; card: Meetup | null; minAt: string; maxAt: string; unavailable: boolean };
+  meetup?: { me: string; card: Meetup | null; minAt: string; maxAt: string; times: QuickTime[]; unavailable: boolean };
   extension?: ExtensionView | "unavailable";
   after?: React.ReactNode;
 }) {
@@ -278,6 +280,7 @@ function Item({
             purpose={row.status === "accepted" ? "handover" : "return"}
             minAt={meetup.minAt}
             maxAt={meetup.maxAt}
+            times={meetup.times}
           />
         ) : null}
         {extension === "unavailable" ? (
